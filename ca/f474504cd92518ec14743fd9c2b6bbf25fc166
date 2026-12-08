@@ -1,0 +1,39 @@
+apps/playground/README.md
+  s_9005172efbbaa8::t_3a3d1cf4b4b681 6
+apps/playground/package.json
+  s_9005172efbbaa8::t_3a3d1cf4b4b681 19,25
+npm/utoo-lint/package.json
+  s_9005172efbbaa8::t_3a3d1cf4b4b681 95
+CONTRIBUTING.md
+  s_9005172efbbaa8::t_607ab6b54ec93b 42
+build.zig
+  s_9005172efbbaa8::t_dcf871577b0861 162
+src/semantic_compat.zig
+  s_9005172efbbaa8::t_0c2b7778ce7c17 100-109
+pnpm-lock.yaml
+  s_9005172efbbaa8::t_43b5c02a3ec75a 56-57,69-70,142-143,2866-2867,2871-2872,2876-2877,2881-2882,2886-2887,2889-2890,2894-2895,7525-7526,7529,10106,10109,10112,10115,10118,10120,10123,15717,15719-15725
+vendor/yuku
+  s_9005172efbbaa8::t_92b3d1795baa08 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "caf474504cd92518ec14743fd9c2b6bbf25fc166",
+  "prompts": {},
+  "sessions": {
+    "s_9005172efbbaa8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ba87-97ed-70f2-a8bc-58e21d9f3137",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0c2b7778ce7c17": 11,
+    "t_3a3d1cf4b4b681": 4,
+    "t_607ab6b54ec93b": 11,
+    "t_dcf871577b0861": 11
+  }
+}
