@@ -97,9 +97,16 @@ pub const SymbolTable = struct {
 
     pub fn findInScope(self: SymbolTable, scope: yuku_semantic.ScopeId, name: []const u8) ?yuku_semantic.SymbolId {
         std.debug.assert(scope != .none);
-        std.debug.assert(@backingInt(scope) < self.model.scope_maps.len);
-        // Match bindings(): exclude passing hoisted vars, but retain shared namespace exports.
-        return self.model.scope_maps[@backingInt(scope)].get(name);
+        const id = self.model.binding(scope, name) orelse return null;
+        if (self.model.symbol(id).scope == scope) return id;
+
+        // A binding from another scope can be a shared namespace export or a
+        // hoisted var passing through. Only the former appears in bindings().
+        var bindings = self.model.bindings(scope);
+        while (bindings.next()) |candidate| {
+            if (candidate == id) return id;
+        }
+        return null;
     }
 
     pub fn resolve(

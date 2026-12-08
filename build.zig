@@ -159,5 +159,6 @@ fn createParserModule(
         },
     });
     spec.addImport("parser", parser);
+    parser.addImport("dialect", b.addOptions().createModule());
     return parser;
 }
