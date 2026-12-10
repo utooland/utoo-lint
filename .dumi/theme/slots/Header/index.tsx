@@ -96,7 +96,10 @@ export default function Header() {
         data-static={Boolean(frontmatter.hero) || undefined}
         onClick={() => setShowMenu(false)}
       >
-        <a className="utlint-skip-link" href="#utlint-main-content">
+        <a
+          className="utlint-skip-link"
+          href={frontmatter.hero ? '#product-title' : '#utlint-main-content'}
+        >
           {isChinese ? '跳到正文' : 'Skip to content'}
         </a>
         <div className="dumi-default-header-content">
