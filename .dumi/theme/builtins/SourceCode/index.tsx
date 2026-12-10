@@ -9,6 +9,8 @@ interface SourceCodeProps {
   extra?: ReactNode;
   highlightLines?: number[];
   lang: Language;
+  showCopyLabel?: boolean;
+  showLineNumbers?: boolean;
   textarea?: ReactNode;
 }
 
@@ -66,6 +68,8 @@ export default function SourceCode({
   extra,
   highlightLines = [],
   lang,
+  showCopyLabel = false,
+  showLineNumbers,
   textarea,
 }: SourceCodeProps) {
   const timer = useRef<number | undefined>(undefined);
@@ -75,6 +79,7 @@ export default function SourceCode({
   const [text, setText] = useState(children);
   const { themeConfig } = useSiteData();
   const isChinese = useLocale().id === 'zh-CN';
+  const lineNumbers = showLineNumbers ?? themeConfig.showLineNum;
 
   useEffect(() => {
     setText(
@@ -104,20 +109,20 @@ export default function SourceCode({
             <div
               className={[
                 highlightLines.includes(lineIndex + 1) && 'highlighted',
-                themeConfig.showLineNum && 'wrap',
+                lineNumbers && 'wrap',
               ]
                 .filter(Boolean)
                 .join(' ')}
               key={String(lineIndex)}
             >
-              {themeConfig.showLineNum && (
+              {lineNumbers && (
                 <span aria-hidden="true" className="token-line-num">
                   {lineIndex + 1}
                 </span>
               )}
               <div
                 {...getLineProps({ line, key: lineIndex })}
-                className={themeConfig.showLineNum ? 'line-cell' : undefined}
+                className={lineNumbers ? 'line-cell' : undefined}
               >
                 {line.map((token, tokenIndex) =>
                   React.createElement(
@@ -147,7 +152,9 @@ export default function SourceCode({
 
   return (
     <div className="dumi-default-source-code">
-      {lang && <span className="dumi-default-source-code-language">{lang}</span>}
+      {lang && (
+        <span className="dumi-default-source-code-language">{lang}</span>
+      )}
       <button
         aria-label={copyLabel}
         className="dumi-default-source-code-copy"
@@ -166,6 +173,11 @@ export default function SourceCode({
         type="button"
       >
         {copyState === 'copied' ? <CheckIcon /> : <CopyIcon />}
+        {showCopyLabel && (
+          <span>
+            {copyState === 'idle' ? (isChinese ? '复制' : 'Copy') : copyLabel}
+          </span>
+        )}
       </button>
       <span aria-live="polite" className="utlint-sr-only">
         {copyState === 'idle' ? '' : copyLabel}

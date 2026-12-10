@@ -189,20 +189,24 @@ async function runSmoke(page, origin) {
     stage = 'English home';
     await page.goto(`${origin}/`, { waitUntil: 'networkidle' });
     await waitForSettledPage(page);
-    await page
-      .getByRole('heading', { name: 'Fast linting. Familiar rules.' })
-      .waitFor();
+    await page.getByRole('heading', { name: 'Lint at full speed.' }).waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');
 
     stage = 'Homepage autofix example';
-    await page.getByRole('button', { name: 'After fix', exact: true }).click();
-    await page
-      .getByText('Four fixes. Cleaner code.', { exact: true })
-      .waitFor();
-    await page.getByRole('button', { name: 'Before', exact: true }).click();
-    await page
-      .getByText('4 diagnostics with safe autofixes', { exact: true })
-      .waitFor();
+    const example = page.locator('.product-hero .product-demo');
+    await example
+      .getByRole('button', { name: 'Apply fixes', exact: true })
+      .click();
+    await example.getByText('4 issues fixed', { exact: true }).waitFor();
+    assert.match(
+      await example.locator('pre').textContent(),
+      /return \{ messages \};/,
+    );
+    await example
+      .getByRole('button', { name: 'Reset demo', exact: true })
+      .click();
+    await example.getByText('4 fixable issues', { exact: true }).waitFor();
+    assert.match(await example.locator('pre').textContent(), /new Array/);
     stage = 'Interactive benchmark';
     const chart = page.locator('.product-chart');
     await chart.scrollIntoViewIfNeeded();
@@ -278,9 +282,7 @@ async function runSmoke(page, origin) {
     await page.goto(`${origin}/zh-CN/`, { waitUntil: 'networkidle' });
     await waitForSettledPage(page);
     assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
-    await page
-      .getByRole('heading', { name: '原生速度。 熟悉的规则。' })
-      .waitFor();
+    await page.getByRole('heading', { name: '更快的代码检查。' }).waitFor();
 
     stage = 'Chinese benchmark with reduced motion';
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -312,7 +314,7 @@ async function runSmoke(page, origin) {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     stage = 'Playground';
-    await page.locator('main a[href="/playground/"]').first().click();
+    await page.locator('.product-demo a[href="/playground/"]').click();
     await page.waitForURL(`${origin}/playground/`);
     await waitForSettledPage(page);
     await page.getByRole('heading', { name: 'utoo-lint', level: 1 }).waitFor();
@@ -390,9 +392,7 @@ async function runSmoke(page, origin) {
       .click();
     await page.waitForURL(`${origin}/`);
     await waitForSettledPage(page);
-    await page
-      .getByRole('heading', { name: 'Fast linting. Familiar rules.' })
-      .waitFor();
+    await page.getByRole('heading', { name: 'Lint at full speed.' }).waitFor();
   } catch (error) {
     assertionError = error;
   }

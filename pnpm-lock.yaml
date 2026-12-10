@@ -35,8 +35,8 @@ importers:
   apps/playground:
     dependencies:
       '@evjs/ev':
-        specifier: 0.3.32
-        version: 0.3.32(@swc/helpers@0.5.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: 0.3.38
+        version: 0.3.38(@swc/helpers@0.5.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@monaco-editor/react':
         specifier: 4.7.0
         version: 4.7.0(monaco-editor@0.56.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -57,8 +57,8 @@ importers:
         version: 0.30.0(@yuku-toolchain/wasm@0.30.0)
     devDependencies:
       '@evjs/cli':
-        specifier: 0.3.32
-        version: 0.3.32(@swc/helpers@0.5.23)(postcss@8.4.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31))
+        specifier: 0.3.38
+        version: 0.3.38(@swc/helpers@0.5.23)(postcss@8.5.26)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26))
       '@types/react':
         specifier: 18.3.28
         version: 18.3.28
@@ -1030,15 +1030,15 @@ packages:
     resolution: {integrity: sha512-+CNAzxglkrpNf/kKywqQfk74QjtceuOE7Qm+AF8miRvPF/wmmK5+OJOgVh3AVTT3RP2mH3+FOaxlE5v72owk0A==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@evjs/bundler-utoopack@0.3.32':
-    resolution: {integrity: sha512-q0BODPzSfl2TLfkjNqahyVLGDjraFZZ4VsPeCXqu31epaBGs6iWXMPHaN8ZBwhqG/3i6W6Jadz8xEyUQzIW+ew==}
+  '@evjs/bundler-utoopack@0.3.38':
+    resolution: {integrity: sha512-NWaFd4jA6AZHYN+bBwQn88T+gj+52PtiSZY4nkh2qY+n8hUAIA80tR/27KYXRtG5gN3Sn3WDzCwFcNyOxyQhlA==}
 
-  '@evjs/cli@0.3.32':
-    resolution: {integrity: sha512-MfCIweLvgFHW4Gz0Glh8JHbfoSHGQie+o+e5cuJ8OW8z2LOe+SaZR/0+wh1qF/cSceGUQcK/tbjHwtg/hovadQ==}
+  '@evjs/cli@0.3.38':
+    resolution: {integrity: sha512-bl9Vdx/ogDvObRq8nneMc07HhLGxuJf4+zh+HyGvBL1WLg6n+fNsdQcD7tCfc84qAAuFqrn9TUB6DlxSe53FaA==}
     hasBin: true
 
-  '@evjs/client@0.3.32':
-    resolution: {integrity: sha512-84fYXGCrfBZlNRS1prXkDzUJ68A9IEh2kwAorewDaJETE8bFtZCHQF6Rk/v8t+qBskgasU7UvWqa8VIpHFjmRQ==}
+  '@evjs/client@0.3.38':
+    resolution: {integrity: sha512-lk9K8Ke2sFIyLwEhH8u7Ww5AhAEkIKg3KkYkmoMGyGS6ajnVsKFB2gLozYQIcTKqBa5BfRW5/kzZd5IgcplsjA==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -1047,8 +1047,8 @@ packages:
       react-server-dom-webpack:
         optional: true
 
-  '@evjs/ev@0.3.32':
-    resolution: {integrity: sha512-D7EFnxfg5CLnUzOG0oAku3/3hdkLoFbc8QQRN39VKv9DF6hgfhJ4P6fKZd4MMJC88yBJnUkDSKYnVUjz2ESUlA==}
+  '@evjs/ev@0.3.38':
+    resolution: {integrity: sha512-jtZL6tdTIRPTFKBoKZuXnFe0SbhSMJSOBE0I5F1ViT8X5W6/BYzGVIzILdHHHi3Of5/TBZAKuX/SbSEQM7T+mQ==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -1057,8 +1057,8 @@ packages:
       react-server-dom-webpack:
         optional: true
 
-  '@evjs/server@0.3.32':
-    resolution: {integrity: sha512-7iFEQlFw+JK8K2zQYZikt4VG5XkoVgYBn7dndiTkbiSCjKR2SBaluj5dgWaPzTS7hX3D0VF1crC2Lco5017oog==}
+  '@evjs/server@0.3.38':
+    resolution: {integrity: sha512-B0mp/v8elPbet7The7s3EFcBZMpsfVW9W6Dc9NdiOzGRzbN8kamtKaV2zhu+mB3g6D3PPsqqIPCUi+Uj06w2dA==}
     peerDependencies:
       react: '>=18.0.0'
       react-dom: '>=18.0.0'
@@ -1071,8 +1071,8 @@ packages:
       react-server-dom-webpack:
         optional: true
 
-  '@evjs/shared@0.3.32':
-    resolution: {integrity: sha512-GccGoQLmSvCw0odP2P4+GDH2S9k+/CObNxleD4WFMrgNvseF54DTxjqWxxHh/VHCNmfJ/DKBzQiYNEbU3lkvOA==}
+  '@evjs/shared@0.3.38':
+    resolution: {integrity: sha512-mu9tiwfvyUqhRUfruV8LxSUzHxJhiGade4xK0+gIMsE47Lu3AERzzRRmP65OaUJ5sbW6dlvE83HvXOwhn9fnWg==}
 
   '@floating-ui/core@0.6.2':
     resolution: {integrity: sha512-jktYRmZwmau63adUG3GKOAVCofBXkk55S/zQ94XOorAHhwqFIOFAy1rSp2N0Wp6/tGbe9V3u/ExlGZypyY17rg==}
@@ -2688,8 +2688,8 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
-  '@utoo/pack-darwin-arm64@1.6.6':
-    resolution: {integrity: sha512-U50av54sRhV6kq7Sp33FpvhdLGf7Z7BTRALwYne28UFGEnKPMtNhxRqj96mJuMvkFDHU+QpyuCUN/8UjiGCosA==}
+  '@utoo/pack-darwin-arm64@1.6.18':
+    resolution: {integrity: sha512-8NhlUbRtVRzU5Cu2eXawho3YqXLeIgivFmjiNHwoAaVzVtGLCqSjCLornYmbkvz76D+vU/pXNtDaUeHGxc4mow==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [darwin]
@@ -2700,8 +2700,8 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@utoo/pack-darwin-x64@1.6.6':
-    resolution: {integrity: sha512-pP2m80qvGeBuBRijTCy/FqbgbZF5HJdEdxNr4hzdNTHKmGuXUakZbFG0j/jS/Qc9q1kW2G8gr4ObCunrU3R8ng==}
+  '@utoo/pack-darwin-x64@1.6.18':
+    resolution: {integrity: sha512-px/hPXkAbiK/ZhcgBlEFXYWjH8AUPh1ZgVu9fHBxRzmLhkwXvQwMWiiG3fqQi3o7N8gXYb6YAspL5tY0Yj8OAw==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [darwin]
@@ -2713,8 +2713,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@utoo/pack-linux-arm64-gnu@1.6.6':
-    resolution: {integrity: sha512-3RCcJrUbUg65JdTpmlTnxK48ytFTIW3GYT2harnH1xl704yYb1XCgxazAV/jFpAdWAEmswxCxOlCy7Axw046nQ==}
+  '@utoo/pack-linux-arm64-gnu@1.6.18':
+    resolution: {integrity: sha512-N77hmnr77kS8eg4wYhwnU6XznAaIFKAHB42zkSwvU+e6XHKPUuCF0y/wiBip+wGcTFSmcERAQKXFv0v5WcLYxw==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [linux]
@@ -2727,8 +2727,8 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@utoo/pack-linux-arm64-musl@1.6.6':
-    resolution: {integrity: sha512-dlB4ZP0EfgKNJxHqCnOB7MgU5uNUY2bzrjLrC7+hsvsR9HORCk9SgQf7RHvQYj+4VoWbmEieJVFHmCec/d4V2g==}
+  '@utoo/pack-linux-arm64-musl@1.6.18':
+    resolution: {integrity: sha512-zBmuYeVQinyIJjqe+wP0tVTsoKPtv0Y52SljitFS8gWXcZh3oieSwpq5mrRmc710gCrCettDEPPjlYfsvulaYA==}
     engines: {node: '>= 20'}
     cpu: [arm64]
     os: [linux]
@@ -2741,8 +2741,8 @@ packages:
     os: [linux]
     libc: [glibc]
 
-  '@utoo/pack-linux-x64-gnu@1.6.6':
-    resolution: {integrity: sha512-dzFhbF6oq6Ls2O5zgBaEosZSXm+JeHBLeB+kkZeIXZ0TvloExGTJrL03yxdK/pKsDb8LorD6Umx0OZ2qcMg/6w==}
+  '@utoo/pack-linux-x64-gnu@1.6.18':
+    resolution: {integrity: sha512-TMij+h6dio7S1VJX1JZqrWyT0hS1S6zQxhxuHV4ko57lYwMGb6EEAtsPrsK4PiW4yuQBFUmhPhJckLxRAdhbcQ==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [linux]
@@ -2755,8 +2755,8 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@utoo/pack-linux-x64-musl@1.6.6':
-    resolution: {integrity: sha512-cFLbMFDRQEm88Uq8Wo/Z13kJCkA+VI7ToOX10dsaReeYoOByiNeMQlX2lnAav6HysRjPyXqOiIF6EB4u53pK6A==}
+  '@utoo/pack-linux-x64-musl@1.6.18':
+    resolution: {integrity: sha512-1VHV2u+ZRAXer1Xm0lXWRAe/YyS/6qTlFdt8tDcivUoCD0BmQ3A6rr+1IPtdZtsy2UazsUWJGYIxnnn9gZiwPQ==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [linux]
@@ -2766,8 +2766,8 @@ packages:
     resolution: {integrity: sha512-iRA0sfulshAYbpdzH9TmhDzNSyGDJ4ij3Wu7A75xxgMSMeU5Kp3dJ5EqNTD5JM8gx3ME8fQPwdFMhrIKMKclvQ==}
     engines: {node: '>= 20'}
 
-  '@utoo/pack-shared@1.6.6':
-    resolution: {integrity: sha512-UdenopOBtA4URKSgYoNB9RUPNrLDfS1SP/KBcuhAYPZLugrJTK8+DKtHQcyHvxR7gU2gfsJEJhwiKP4RjF7ELg==}
+  '@utoo/pack-shared@1.6.18':
+    resolution: {integrity: sha512-YLX6y1EoJO1y4cpdwTH62kiF/tTpIjDd6VYR90o2DfVaXtaCJmMiVrQN1U0Dzrovl6j65PBc/eJRVT2B8I/Jvg==}
     engines: {node: '>= 20'}
 
   '@utoo/pack-win32-x64-msvc@1.5.11':
@@ -2776,8 +2776,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@utoo/pack-win32-x64-msvc@1.6.6':
-    resolution: {integrity: sha512-hskzr9nLhl0mdhCz7IDLfaUhq7/ES2advWMVy4S3ICOb3LXf+H+IqOMUAyVGQXJbCDxXMXtbZ3Jo2QIt1ZOr4Q==}
+  '@utoo/pack-win32-x64-msvc@1.6.18':
+    resolution: {integrity: sha512-mkxt7T6lHbqUUVVp/64mRbxoDIFNFlS3Qv9y+RUA5EU5M9/AM62CkDAS0LpzTzMUm7xTMxVT+1qIVeThiJfOlg==}
     engines: {node: '>= 20'}
     cpu: [x64]
     os: [win32]
@@ -2794,13 +2794,13 @@ packages:
       sass-loader: ^13.2.0
       styled-jsx: ^5.1.6
 
-  '@utoo/pack@1.6.6':
-    resolution: {integrity: sha512-fEkqNCzDi/pANmH3xyKDGsSPRxWK/njQueQ5F4TjDRo3iMasx9eQ5usosCcEetvShvQUo0SC+UZ4ai1eh87SMw==}
+  '@utoo/pack@1.6.18':
+    resolution: {integrity: sha512-VBzyopVgVDz6aeJ92SP8o+2QMGZXr9cBdEbgvdgYJjqPrivo0Q0DaIRB2ZufgVsWK/X3+hW86nsZ0N++sUcrwg==}
     engines: {node: '>= 20'}
     peerDependencies:
       less: ^4.0.0
-      less-loader: ^12.0.0
-      postcss: 8.4.31
+      less-loader: ^11.1.0 || ^12.0.0
+      postcss: ^8.4.31
       resolve-url-loader: ^5.0.0
       sass: 1.54.0
       sass-loader: ^13.2.0
@@ -8188,15 +8188,14 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@evjs/bundler-utoopack@0.3.32(@swc/helpers@0.5.23)(postcss@8.4.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31))':
+  '@evjs/bundler-utoopack@0.3.38(@swc/helpers@0.5.23)(postcss@8.5.26)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26))':
     dependencies:
-      '@evjs/ev': 0.3.32(@swc/helpers@0.5.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@evjs/shared': 0.3.32
+      '@evjs/ev': 0.3.38(@swc/helpers@0.5.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@evjs/shared': 0.3.38
       '@logtape/logtape': 2.3.5
-      '@utoo/pack': 1.6.6(less-loader@12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(less@4.1.3)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))
-      fast-glob: 3.3.3
+      '@utoo/pack': 1.6.18(less-loader@12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)))(less@4.1.3)(postcss@8.5.26)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))
       less: 4.1.3
-      less-loader: 12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31))
+      less-loader: 12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26))
     transitivePeerDependencies:
       - '@rspack/core'
       - '@swc/helpers'
@@ -8212,10 +8211,10 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@evjs/cli@0.3.32(@swc/helpers@0.5.23)(postcss@8.4.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31))':
+  '@evjs/cli@0.3.38(@swc/helpers@0.5.23)(postcss@8.5.26)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26))':
     dependencies:
-      '@evjs/bundler-utoopack': 0.3.32(@swc/helpers@0.5.23)(postcss@8.4.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31))
-      '@evjs/ev': 0.3.32(@swc/helpers@0.5.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@evjs/bundler-utoopack': 0.3.38(@swc/helpers@0.5.23)(postcss@8.5.26)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26))
+      '@evjs/ev': 0.3.38(@swc/helpers@0.5.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@logtape/logtape': 2.3.5
       commander: 12.1.0
     transitivePeerDependencies:
@@ -8233,19 +8232,19 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@evjs/client@0.3.32(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@evjs/client@0.3.38(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@evjs/shared': 0.3.32
+      '@evjs/shared': 0.3.38
       '@tanstack/react-query': 5.102.8(react@18.3.1)
       '@tanstack/react-router': 1.170.36(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@evjs/ev@0.3.32(@swc/helpers@0.5.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@evjs/ev@0.3.38(@swc/helpers@0.5.23)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@evjs/client': 0.3.32(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@evjs/server': 0.3.32(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@evjs/shared': 0.3.32
+      '@evjs/client': 0.3.38(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@evjs/server': 0.3.38(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@evjs/shared': 0.3.38
       '@logtape/logtape': 2.3.5
       '@standard-schema/spec': 1.1.0
       '@swc/core': 1.16.2(@swc/helpers@0.5.23)
@@ -8259,9 +8258,9 @@ snapshots:
     transitivePeerDependencies:
       - '@swc/helpers'
 
-  '@evjs/server@0.3.32(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@evjs/server@0.3.38(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
     dependencies:
-      '@evjs/shared': 0.3.32
+      '@evjs/shared': 0.3.38
       '@hono/node-server': 1.19.17(hono@4.13.8)
       '@logtape/logtape': 2.3.5
       hono: 4.13.8
@@ -8269,7 +8268,7 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@evjs/shared@0.3.32': {}
+  '@evjs/shared@0.3.38': {}
 
   '@floating-ui/core@0.6.2': {}
 
@@ -9888,37 +9887,37 @@ snapshots:
   '@utoo/pack-darwin-arm64@1.5.11':
     optional: true
 
-  '@utoo/pack-darwin-arm64@1.6.6':
+  '@utoo/pack-darwin-arm64@1.6.18':
     optional: true
 
   '@utoo/pack-darwin-x64@1.5.11':
     optional: true
 
-  '@utoo/pack-darwin-x64@1.6.6':
+  '@utoo/pack-darwin-x64@1.6.18':
     optional: true
 
   '@utoo/pack-linux-arm64-gnu@1.5.11':
     optional: true
 
-  '@utoo/pack-linux-arm64-gnu@1.6.6':
+  '@utoo/pack-linux-arm64-gnu@1.6.18':
     optional: true
 
   '@utoo/pack-linux-arm64-musl@1.5.11':
     optional: true
 
-  '@utoo/pack-linux-arm64-musl@1.6.6':
+  '@utoo/pack-linux-arm64-musl@1.6.18':
     optional: true
 
   '@utoo/pack-linux-x64-gnu@1.5.11':
     optional: true
 
-  '@utoo/pack-linux-x64-gnu@1.6.6':
+  '@utoo/pack-linux-x64-gnu@1.6.18':
     optional: true
 
   '@utoo/pack-linux-x64-musl@1.5.11':
     optional: true
 
-  '@utoo/pack-linux-x64-musl@1.6.6':
+  '@utoo/pack-linux-x64-musl@1.6.18':
     optional: true
 
   '@utoo/pack-shared@1.5.11':
@@ -9926,7 +9925,7 @@ snapshots:
       '@babel/code-frame': 7.22.5
       picocolors: 1.1.1
 
-  '@utoo/pack-shared@1.6.6':
+  '@utoo/pack-shared@1.6.18':
     dependencies:
       '@babel/code-frame': 7.22.5
       picocolors: 1.1.1
@@ -9934,7 +9933,7 @@ snapshots:
   '@utoo/pack-win32-x64-msvc@1.5.11':
     optional: true
 
-  '@utoo/pack-win32-x64-msvc@1.6.6':
+  '@utoo/pack-win32-x64-msvc@1.6.18':
     optional: true
 
   '@utoo/pack@1.5.11(less-loader@11.1.0(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(less@4.1.3)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@13.2.0(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))':
@@ -9975,38 +9974,38 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@utoo/pack@1.6.6(less-loader@12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(less@4.1.3)(postcss@8.4.31)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))':
+  '@utoo/pack@1.6.18(less-loader@12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)))(less@4.1.3)(postcss@8.5.26)(resolve-url-loader@5.0.0)(sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)))(sass@1.54.0)(styled-jsx@5.1.7(@babel/core@7.29.7)(react@18.3.1))':
     dependencies:
       '@babel/code-frame': 7.22.5
       '@hono/node-server': 1.19.17(hono@4.13.8)
       '@hono/node-ws': 1.3.1(@hono/node-server@1.19.17(hono@4.13.8))(hono@4.13.8)
       '@jridgewell/trace-mapping': 0.3.31
       '@swc/helpers': 0.5.23
-      '@utoo/pack-shared': 1.6.6
+      '@utoo/pack-shared': 1.6.18
       browserslist: 4.28.9
       domparser-rs: 0.0.7
       find-up: 4.1.0
       get-port: 5.1.1
       hono: 4.13.8
       less: 4.1.3
-      less-loader: 12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31))
+      less-loader: 12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26))
       nanoid: 3.3.19
       picocolors: 1.1.1
-      postcss: 8.4.31
+      postcss: 8.5.26
       resolve-url-loader: 5.0.0
       sass: 1.54.0
-      sass-loader: 16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31))
+      sass-loader: 16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26))
       semver: 7.8.5
       styled-jsx: 5.1.7(@babel/core@7.29.7)(react@18.3.1)
       ws: 8.21.3
     optionalDependencies:
-      '@utoo/pack-darwin-arm64': 1.6.6
-      '@utoo/pack-darwin-x64': 1.6.6
-      '@utoo/pack-linux-arm64-gnu': 1.6.6
-      '@utoo/pack-linux-arm64-musl': 1.6.6
-      '@utoo/pack-linux-x64-gnu': 1.6.6
-      '@utoo/pack-linux-x64-musl': 1.6.6
-      '@utoo/pack-win32-x64-msvc': 1.6.6
+      '@utoo/pack-darwin-arm64': 1.6.18
+      '@utoo/pack-darwin-x64': 1.6.18
+      '@utoo/pack-linux-arm64-gnu': 1.6.18
+      '@utoo/pack-linux-arm64-musl': 1.6.18
+      '@utoo/pack-linux-x64-gnu': 1.6.18
+      '@utoo/pack-linux-x64-musl': 1.6.18
+      '@utoo/pack-win32-x64-msvc': 1.6.18
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -12732,11 +12731,11 @@ snapshots:
       less: 4.1.3
       webpack: 5.109.2(lightningcss@1.22.1)(postcss@8.4.31)
 
-  less-loader@12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)):
+  less-loader@12.3.2(less@4.1.3)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)):
     dependencies:
       less: 4.1.3
     optionalDependencies:
-      webpack: 5.109.2(lightningcss@1.22.1)(postcss@8.4.31)
+      webpack: 5.109.2(lightningcss@1.22.1)(postcss@8.5.26)
 
   less-loader@12.3.2(less@4.9.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)):
     dependencies:
@@ -13334,6 +13333,18 @@ snapshots:
     optionalDependencies:
       lightningcss: 1.22.1
       postcss: 8.4.31
+
+  minimizer-webpack-plugin@5.10.1(lightningcss@1.22.1)(postcss@8.5.26)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)):
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      jest-worker: 27.5.1
+      schema-utils: 4.5.0
+      terser: 5.51.2
+      webpack: 5.109.2(lightningcss@1.22.1)(postcss@8.5.26)
+    optionalDependencies:
+      lightningcss: 1.22.1
+      postcss: 8.5.26
+    optional: true
 
   minipass@7.1.3: {}
 
@@ -14608,12 +14619,12 @@ snapshots:
       sass: 1.103.1
       webpack: 5.109.2(lightningcss@1.22.1)(postcss@8.4.31)
 
-  sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.4.31)):
+  sass-loader@16.0.8(sass@1.54.0)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26)):
     dependencies:
       neo-async: 2.6.2
     optionalDependencies:
       sass: 1.54.0
-      webpack: 5.109.2(lightningcss@1.22.1)(postcss@8.4.31)
+      webpack: 5.109.2(lightningcss@1.22.1)(postcss@8.5.26)
 
   sass@1.103.1:
     dependencies:
@@ -15571,6 +15582,47 @@ snapshots:
       - sharp
       - svgo
       - uglify-js
+
+  webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26):
+    dependencies:
+      '@types/estree': 1.0.9
+      '@types/json-schema': 7.0.15
+      '@webassemblyjs/ast': 1.14.1
+      '@webassemblyjs/wasm-edit': 1.14.1
+      '@webassemblyjs/wasm-parser': 1.14.1
+      acorn: 8.18.0
+      browserslist: 4.28.9
+      chrome-trace-event: 1.0.4
+      enhanced-resolve: 5.25.1
+      es-module-lexer: 2.3.2
+      eslint-scope: 5.1.1
+      events: 3.3.0
+      graceful-fs: 4.2.11
+      mime-db: 1.54.0
+      minimizer-webpack-plugin: 5.10.1(lightningcss@1.22.1)(postcss@8.5.26)(webpack@5.109.2(lightningcss@1.22.1)(postcss@8.5.26))
+      neo-async: 2.6.2
+      schema-utils: 4.5.0
+      tapable: 2.3.3
+      watchpack: 2.5.2
+      webpack-sources: 3.5.1
+    transitivePeerDependencies:
+      - '@minify-html/node'
+      - '@napi-rs/image'
+      - '@swc/core'
+      - '@swc/css'
+      - '@swc/html'
+      - clean-css
+      - cssnano
+      - csso
+      - esbuild
+      - html-minifier-terser
+      - imagemin
+      - lightningcss
+      - postcss
+      - sharp
+      - svgo
+      - uglify-js
+    optional: true
 
   which-boxed-primitive@1.1.1:
     dependencies:

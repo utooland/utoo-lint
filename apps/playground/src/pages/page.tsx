@@ -78,25 +78,25 @@ function defineEditorTheme(monaco: MonacoInstance): void {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: 'comment', foreground: '9AA7B8' },
-      { token: 'keyword', foreground: 'E58A82' },
-      { token: 'number', foreground: '79B8EA' },
-      { token: 'string', foreground: 'A9C98F' },
-      { token: 'type.identifier', foreground: 'C49ADD' },
+      { token: 'comment', foreground: 'A1AAC9' },
+      { token: 'keyword', foreground: 'C9B3FF' },
+      { token: 'number', foreground: '9FC2FF' },
+      { token: 'string', foreground: 'ADDFB6' },
+      { token: 'type.identifier', foreground: '9FC2FF' },
     ],
     colors: {
-      'editor.background': '#151A22',
-      'editor.foreground': '#E5EAF1',
-      'editorCursor.foreground': '#2BA7EE',
-      'editorGutter.background': '#151A22',
-      'editorIndentGuide.background1': '#293342',
-      'editorIndentGuide.activeBackground1': '#46556A',
-      'editorLineNumber.activeForeground': '#C4C9D0',
-      'editorLineNumber.foreground': '#8793A4',
-      'editor.lineHighlightBackground': '#1D2531',
-      'editor.selectionBackground': '#164A67',
-      'editor.inactiveSelectionBackground': '#183B4F',
-      'editorWhitespace.foreground': '#2B3035',
+      'editor.background': '#15192D',
+      'editor.foreground': '#E9ECFF',
+      'editorCursor.foreground': '#B5C3FF',
+      'editorGutter.background': '#15192D',
+      'editorIndentGuide.background1': '#303853',
+      'editorIndentGuide.activeBackground1': '#626E9E',
+      'editorLineNumber.activeForeground': '#D4DCF9',
+      'editorLineNumber.foreground': '#9EA9CB',
+      'editor.lineHighlightBackground': '#1C2137',
+      'editor.selectionBackground': '#384B83',
+      'editor.inactiveSelectionBackground': '#2E3A5E',
+      'editorWhitespace.foreground': '#303853',
       'editorError.foreground': '#FF716C',
       'editorWarning.foreground': '#D6A956',
     },
@@ -159,6 +159,7 @@ export default function PlaygroundPage() {
   const siteNavRef = useRef<HTMLElement | null>(null);
   const workspaceRef = useRef<HTMLElement | null>(null);
   const sidePanelRef = useRef<HTMLElement | null>(null);
+  const diagnosticsRef = useRef<HTMLElement | null>(null);
   const shareResetTimerRef = useRef<number | undefined>(undefined);
   const latestASTRequestRef = useRef(0);
   const latestRequestRef = useRef(0);
@@ -606,18 +607,60 @@ export default function PlaygroundPage() {
           </span>
         </label>
 
-        <div className="run-summary" aria-hidden="true">
-          <span className="summary-count error-count">
+        <label className="version-control">
+          <span className="version-control-label">Version</span>
+          <span className="select-wrap">
+            <select
+              aria-label="Utoo Lint version"
+              disabled={!versionCatalog}
+              onChange={(event) => selectLintVersion(event.target.value)}
+              title={versionError}
+              value={lintVersion}
+            >
+              {!versionCatalog && (
+                <option value="">
+                  {versionError ? 'Unavailable' : 'Loading…'}
+                </option>
+              )}
+              {versionCatalog && (
+                <option value={LATEST_LINT_VERSION}>
+                  latest (v{versionCatalog.latest})
+                </option>
+              )}
+              {versionCatalog?.versions.map((version) => (
+                <option key={version.id} value={version.id}>
+                  {version.label}
+                </option>
+              ))}
+            </select>
+          </span>
+        </label>
+
+        <button
+          aria-controls="diagnostics-panel"
+          aria-label="View diagnostics"
+          className="run-summary"
+          onClick={() => {
+            const panel = diagnosticsRef.current;
+            panel?.focus({ preventScroll: true });
+            panel?.scrollIntoView({ block: 'nearest' });
+          }}
+          type="button"
+        >
+          <span className="summary-compact" aria-hidden="true">
+            Diagnostics
+          </span>
+          <span className="summary-count error-count" aria-hidden="true">
             <Icon name="error" />
-            <strong>{errorCount}</strong>{' '}
+            <strong>{errorCount}</strong>
             {errorCount === 1 ? 'error' : 'errors'}
           </span>
-          <span className="summary-count warning-count">
+          <span className="summary-count warning-count" aria-hidden="true">
             <Icon name="warning" />
-            <strong>{warningCount}</strong>{' '}
+            <strong>{warningCount}</strong>
             {warningCount === 1 ? 'warning' : 'warnings'}
           </span>
-        </div>
+        </button>
 
         <span
           aria-atomic="true"
@@ -633,35 +676,6 @@ export default function PlaygroundPage() {
         </span>
 
         <div className="control-actions">
-          <label className="version-control">
-            <span className="version-control-label">Version</span>
-            <span className="select-wrap">
-              <select
-                aria-label="Utoo Lint version"
-                disabled={!versionCatalog}
-                onChange={(event) => selectLintVersion(event.target.value)}
-                title={versionError}
-                value={lintVersion}
-              >
-                {!versionCatalog && (
-                  <option value="">
-                    {versionError ? 'Unavailable' : 'Loading…'}
-                  </option>
-                )}
-                {versionCatalog && (
-                  <option value={LATEST_LINT_VERSION}>
-                    latest (v{versionCatalog.latest})
-                  </option>
-                )}
-                {versionCatalog?.versions.map((version) => (
-                  <option key={version.id} value={version.id}>
-                    {version.label}
-                  </option>
-                ))}
-              </select>
-            </span>
-          </label>
-
           <button
             aria-label="Share this playground"
             className="share-button"
@@ -714,7 +728,9 @@ export default function PlaygroundPage() {
               <span className="status-dot" />
               {isChecking
                 ? 'Checking…'
-                : runState.phase === 'error' ? 'Check failed' : 'Live lint'}
+                : runState.phase === 'error'
+                  ? 'Check failed'
+                  : 'Checks as you type'}
             </span>
           </div>
           <div className="editor-frame">
@@ -759,6 +775,7 @@ export default function PlaygroundPage() {
                   typeof window !== 'undefined' &&
                   !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
                 tabSize: 2,
+                wordWrap: 'on',
               }}
             />
           </div>
@@ -952,6 +969,8 @@ export default function PlaygroundPage() {
             aria-labelledby="diagnostics-panel-title"
             className="diagnostics-section"
             id="diagnostics-panel"
+            ref={diagnosticsRef}
+            tabIndex={-1}
           >
             <div className="panel-heading">
               <div className="panel-heading-copy">

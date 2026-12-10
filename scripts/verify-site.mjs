@@ -263,12 +263,10 @@ function verifyHomepageVisual(html) {
     'product-hero',
     'product-demo',
     'product-install',
-    'product-features',
     'product-benchmark',
     'product-chart',
-    'product-config',
-    'product-steps',
-    'product-runtimes',
+    'product-workflow',
+    'product-workflow-list',
     'product-cta',
   ]) {
     if (!findOpeningTagByClass(html, requiredClass)) {
@@ -336,7 +334,7 @@ function verifyHomepageActions(html, quickStartText, quickStartHref) {
   }
 }
 
-function verifyAccessibleControls(html, label, colorThemeLabel) {
+function verifyAccessibleControls(html, { label, colorThemeLabel, homepage }) {
   const menuButton = findOpeningTagByClass(
     html,
     'dumi-default-header-menu-btn',
@@ -359,10 +357,11 @@ function verifyAccessibleControls(html, label, colorThemeLabel) {
   const skipLink = html.match(
     /<a\b(?=[^>]*\bclass="[^"]*\butlint-skip-link\b[^"]*")[^>]*>/i,
   )?.[0];
+  const skipTarget = homepage ? 'product-title' : 'utlint-main-content';
   if (
     !skipLink ||
-    getHtmlAttribute(skipLink, 'href') !== '#utlint-main-content' ||
-    !html.includes('id="utlint-main-content"')
+    getHtmlAttribute(skipLink, 'href') !== `#${skipTarget}` ||
+    !html.includes(`id="${skipTarget}"`)
   ) {
     throw new Error(`${label} is missing its working skip link`);
   }
@@ -676,7 +675,7 @@ for (const spec of documentSpecs) {
   verifyDocumentLanguage(html, spec.language, spec.label);
   verifyLocalizedHead(html, spec);
   verifyLanguageSwitch(html, spec.switchHref, spec.switchText, spec.label);
-  verifyAccessibleControls(html, spec.label, spec.colorThemeLabel);
+  verifyAccessibleControls(html, spec);
   await verifyLocalAssets(html, spec.label);
 
   if (spec.homepage === 'en') {
