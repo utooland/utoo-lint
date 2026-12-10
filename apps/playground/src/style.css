@@ -1,6 +1,6 @@
 :root {
-  color: #e5eaf1;
-  background: #0f131a;
+  color: var(--text);
+  background: var(--app);
   color-scheme: dark;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-synthesis: none;
@@ -8,19 +8,20 @@
   font-size: 14px;
   line-height: 1.5;
   --mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
-  --app: #0f131a;
-  --canvas: #151a22;
-  --surface: #1a212c;
-  --surface-raised: #242e3d;
-  --surface-hover: #1e2836;
-  --line: #303b4c;
-  --line-muted: #252f3e;
-  --text: #e5eaf1;
-  --text-strong: #f4f7fb;
-  --muted: #a7b3c4;
-  --muted-subtle: #95a2b5;
-  --accent: #51b5f5;
-  --accent-hover: #7bc8fa;
+  --app: #101426;
+  --canvas: #15192d;
+  --surface: #1c2137;
+  --surface-raised: #29314e;
+  --surface-hover: #222a43;
+  --line: #303853;
+  --line-strong: #4a567d;
+  --line-muted: #272e47;
+  --text: #e9ecff;
+  --text-strong: #f4f6ff;
+  --muted: #b6bedc;
+  --muted-subtle: #a1aac9;
+  --accent: #b5c3ff;
+  --accent-hover: #d4ddff;
   --success: #85d6ab;
   --error: #ff8e88;
   --warning: #ebbf70;
@@ -230,7 +231,7 @@ select:focus-visible {
 }
 
 .site-language-link:hover {
-  border-color: #414445;
+  border-color: var(--line-strong);
   color: var(--text-strong);
   background: var(--surface-hover);
 }
@@ -314,10 +315,33 @@ select:focus-visible {
 
 .run-summary {
   min-width: 0;
-  gap: 16px;
+  min-height: 38px;
+  justify-content: center;
+  gap: 12px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   color: var(--muted);
+  background: transparent;
+  cursor: pointer;
   font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.run-summary:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.summary-compact {
+  display: none;
 }
 
 .summary-count {
@@ -344,7 +368,6 @@ select:focus-visible {
   min-width: 0;
   flex: none;
   gap: 8px;
-  margin-left: auto;
 }
 
 .version-control {
@@ -364,7 +387,7 @@ select:focus-visible {
 
 .version-control:hover,
 .version-control:focus-within {
-  border-color: #3a4047;
+  border-color: var(--line-strong);
   background: var(--surface-raised);
 }
 
@@ -428,7 +451,7 @@ select:focus-visible {
   min-width: 100px;
   padding: 0 12px;
   border: 1px solid var(--accent);
-  color: #081117;
+  color: #161d49;
   background: var(--accent);
   cursor: pointer;
 }
@@ -439,7 +462,7 @@ select:focus-visible {
 }
 
 .fix-button:active:not(:disabled) {
-  background: #238dca;
+  background: #9fb0ff;
 }
 
 .fix-button:disabled {
@@ -459,7 +482,7 @@ select:focus-visible {
 }
 
 .share-button:hover {
-  border-color: #3a4047;
+  border-color: var(--line-strong);
   color: var(--text-strong);
   background: var(--surface-raised);
 }
@@ -1012,6 +1035,11 @@ select:focus-visible {
   background: var(--canvas);
 }
 
+.diagnostics-section:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .panel-heading-copy > .ui-icon {
   color: var(--accent);
 }
@@ -1153,7 +1181,38 @@ select:focus-visible {
     gap: 18px;
   }
   .controlbar {
-    min-height: 72px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .language-select-control,
+  .version-control {
+    grid-column: span 3;
+    width: 100%;
+  }
+  .version-control {
+    justify-content: space-between;
+  }
+  .language-select-control .select-wrap,
+  .language-select-control select {
+    width: 100%;
+  }
+  .control-actions {
+    display: contents;
+  }
+  .run-summary,
+  .share-button,
+  .fix-button {
+    grid-column: span 2;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+  }
+  .summary-compact {
+    display: inline;
+  }
+  .summary-count {
+    display: none;
   }
   .workspace {
     grid-template-columns: minmax(0, 1fr);
@@ -1164,8 +1223,7 @@ select:focus-visible {
   }
 
   .editor-panel {
-    height: 52vh;
-    min-height: 360px;
+    height: clamp(300px, 49vh, 420px);
   }
 
   .side-panel {
@@ -1208,19 +1266,6 @@ select:focus-visible {
   .site-nav::-webkit-scrollbar {
     display: none;
   }
-  .controlbar {
-    flex-wrap: wrap;
-    gap: 14px 12px;
-  }
-  .run-summary {
-    margin-left: auto;
-  }
-  .control-actions {
-    width: 100%;
-  }
-  .version-control {
-    margin-right: auto;
-  }
 }
 
 @media (max-width: 500px) {
@@ -1239,28 +1284,35 @@ select:focus-visible {
     margin: 0 12px 12px;
     gap: 12px;
   }
-  .run-summary {
-    gap: 10px;
-    font-size: 12px;
-  }
-  .run-summary .ui-icon {
-    display: none;
-  }
-  .control-actions {
-    gap: 8px;
-    flex-wrap: wrap;
+  .version-control-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .version-control {
+    padding-inline: 6px;
+  }
+  .version-control .select-wrap,
+  .version-control select {
     width: 100%;
-    justify-content: space-between;
+  }
+  .version-control select,
+  .language-select-control select {
+    font-size: 16px;
   }
   .version-control select {
-    width: 146px;
+    padding-right: 10px;
   }
   .share-button,
   .fix-button {
-    flex: 1;
-    min-height: 40px;
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .share-button .ui-icon,
+  .fix-button .ui-icon {
+    width: 14px;
   }
   .panel-heading {
     padding-inline: 14px;
