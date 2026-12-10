@@ -1,0 +1,33 @@
+apps/playground/src/pages/page.tsx
+  s_c1034e151ac9a4::t_f2870de6fea2bf 81-85,88-99,162,639-653,655,658,660,663,731-733,778,972-973
+  s_c1034e151ac9a4::t_e1070c0d43f11e 610-637
+  s_4014d78c0d95b4::t_86e3ac2d5ee241 638
+apps/playground/src/style.css
+  s_c1034e151ac9a4::t_e1070c0d43f11e 2-3,11-24,234,318-324,326-327,329,331-344,390,454,465,485,1038-1042,1184-1215,1226,1287-1292,1297-1298,1300-1303,1310-1315
+  s_c1034e151ac9a4::t_87533f4486abb1 1295,1306
+  s_c1034e151ac9a4::t_1a4274db3205a8 1296
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6d49596223344da1b373af5050ea9c18ba279f1e",
+  "prompts": {},
+  "sessions": {
+    "s_4014d78c0d95b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ee2-21d9-7ca2-b35b-2de5ccbaecd8",
+        "model": "codex/gpt-6.2-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    },
+    "s_c1034e151ac9a4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25faf-83cd-7252-b31b-b80ca4a54aa6",
+        "model": "codex/gpt-6.2-sol"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  }
+}
