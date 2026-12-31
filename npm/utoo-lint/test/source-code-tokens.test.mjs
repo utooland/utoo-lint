@@ -146,7 +146,8 @@ for (const [format, SourceCode] of [["ESM", ESMSourceCode], ["CommonJS", CommonJ
   });
 
   test(`${format} index locations preserve line boundaries and clamping`, () => {
-    const source = new SourceCode("a\r\nbb\nccc\rdd\u2028ee");
+    const source = new SourceCode("a\r\nbb\nccc\rdd\u2028ee\u2029🐰");
+    assert.deepEqual(source.getLines(), ["a", "bb", "ccc", "dd", "ee", "🐰"]);
     const cases = [
       [-Infinity, { line: 1, column: 0 }],
       [-1, { line: 1, column: 0 }],
@@ -154,11 +155,17 @@ for (const [format, SourceCode] of [["ESM", ESMSourceCode], ["CommonJS", CommonJ
       [3, { line: 2, column: 0 }],
       [5.5, { line: 2, column: 2.5 }],
       [6, { line: 3, column: 0 }],
-      [Infinity, { line: 3, column: source.text.length - 6 }],
+      [10, { line: 4, column: 0 }],
+      [13, { line: 5, column: 0 }],
+      [16, { line: 6, column: 0 }],
+      [Infinity, { line: 6, column: 2 }],
       [NaN, { line: 1, column: NaN }]
     ];
     for (const [index, expected] of cases) {
       assert.deepEqual(source.getLocFromIndex(index), expected);
+    }
+    for (let index = 0; index <= source.text.length; index += 1) {
+      assert.equal(source.getIndexFromLoc(source.getLocFromIndex(index)), index);
     }
     assert.deepEqual(new SourceCode("").getLocFromIndex(1), { line: 1, column: 0 });
     assert.deepEqual(new SourceCode("a\n").getLocFromIndex(2), { line: 2, column: 0 });

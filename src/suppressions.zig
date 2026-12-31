@@ -324,7 +324,7 @@ fn collectDirectives(allocator: Allocator, tree: *const ast.Tree) Allocator.Erro
     var directives: std.ArrayList(Directive) = .empty;
     errdefer directives.deinit(allocator);
 
-    for (tree.comments) |comment| {
+    for (tree.comments, 0..) |comment, index| {
         const value = tree.string(comment.value);
         if (parseCommentDirective(value)) |parsed| {
             try directives.append(allocator, .{
@@ -332,7 +332,7 @@ fn collectDirectives(allocator: Allocator, tree: *const ast.Tree) Allocator.Erro
                 .target = parsed.target,
                 .span_start = comment.span.start,
                 .span_end = comment.span.end,
-                .next_code_offset = if (parsed.kind == .ignore) nextCodeOffset(tree, comment.span.end) else null,
+                .next_code_offset = if (parsed.kind == .ignore) nextCodeOffset(tree.source, comment.span.end, tree.comments[index + 1 ..]) else null,
                 .top_level = parsed.kind == .ignore_all and isTopLevelComment(tree, comment),
             });
             continue;
@@ -582,49 +582,21 @@ fn suppressionDirectiveIndexFor(
 }
 
 fn isTopLevelComment(tree: *const ast.Tree, target: ast.Comment) bool {
-    var cursor: usize = if (std.mem.startsWith(u8, tree.source, "\xef\xbb\xbf")) 3 else 0;
-    if (std.mem.startsWith(u8, tree.source[cursor..], "#!")) {
-        cursor = if (std.mem.indexOfScalarPos(u8, tree.source, cursor, '\n')) |newline|
-            newline + 1
-        else
-            tree.source.len;
-    }
-    for (tree.comments) |comment| {
-        if (comment.span.start >= target.span.start) break;
-        const comment_start: usize = @intCast(comment.span.start);
-        if (comment_start < cursor) continue;
-        if (!isWhitespaceOnly(tree.source[cursor..comment_start])) return false;
-        cursor = @intCast(comment.span.end);
-    }
-    return isWhitespaceOnly(tree.source[cursor..@as(usize, @intCast(target.span.start))]);
+    // The parser already found the end of the hashbang, including when
+    // the first line ends with CR, U+2028 or U+2029.
+    const hashbang = tree.data(tree.root).program.hashbang;
+    const start = if (hashbang) |line| 2 + tree.string(line.value).len else 0;
+    const first_code = nextCodeOffset(tree.source, start, tree.comments) orelse return true;
+    return target.span.start < first_code;
 }
 
-fn isWhitespaceOnly(value: []const u8) bool {
-    for (value) |byte| {
-        if (!std.ascii.isWhitespace(byte)) return false;
+fn nextCodeOffset(source: []const u8, start: usize, comments: []const ast.Comment) ?u32 {
+    var code = trimEslintWhitespaceStart(source[start..]);
+    for (comments) |comment| {
+        if (comment.span.start != source.len - code.len) break;
+        code = trimEslintWhitespaceStart(source[comment.span.end..]);
     }
-    return true;
-}
-
-fn nextCodeOffset(tree: *const ast.Tree, start: u32) ?u32 {
-    var offset: usize = @intCast(start);
-    while (offset < tree.source.len) {
-        while (offset < tree.source.len and std.ascii.isWhitespace(tree.source[offset])) : (offset += 1) {}
-        if (offset == tree.source.len) return null;
-
-        var skipped_comment = false;
-        for (tree.comments) |comment| {
-            if (comment.span.start < offset) continue;
-            if (comment.span.start > offset) break;
-            offset = @intCast(comment.span.end);
-            skipped_comment = true;
-            break;
-        }
-        if (skipped_comment) continue;
-
-        return @intCast(offset);
-    }
-    return null;
+    return if (code.len == 0) null else @intCast(source.len - code.len);
 }
 
 fn collectLineStarts(allocator: Allocator, source: []const u8) Allocator.Error!std.ArrayList(u32) {

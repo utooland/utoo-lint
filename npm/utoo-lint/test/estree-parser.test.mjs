@@ -4,6 +4,7 @@ import test from "node:test";
 
 const require = createRequire(import.meta.url);
 const { parseForESLint } = require("../lib/estree-parser.cjs");
+const { directiveLocations, sourceLineStartIndices } = require("../lib/source-locations.cjs");
 
 for (const extension of ["jsx", "tsx"]) {
   test(`${extension} values decode JSX entities once and preserve raw text`, () => {
@@ -84,6 +85,34 @@ test("comments and hashbangs retain UTF-16 ranges and stay out of the token stre
   assert.equal("hashbang" in ast, false);
 });
 
+test("directive locations match the token stream across consecutive comments and EOF", () => {
+  for (const newline of ["\n", "\r\n", "\r", "\u2028", "\u2029"]) {
+    const text = [
+      "#!/usr/bin/env node",
+      "/* header */",
+      "// utlint-ignore-all no-console",
+      "// utlint-ignore no-debugger",
+      "\u00a0/* note */ debugger;",
+      "void 0; /* utlint-ignore no-debugger */",
+      "/* note */",
+      "debugger;",
+      "// utlint-ignore no-debugger",
+    ].join(newline);
+    const { ast } = parseForESLint(text, { filePath: "directives.js" });
+    const comments = ast.comments.filter(({ type }) => type !== "Hashbang");
+    const locate = directiveLocations(text, comments, sourceLineStartIndices(text));
+    assert.equal(comments.length, 7);
+    for (const [index, comment] of comments.entries()) {
+      if (!comment.value.includes("utlint-ignore")) continue;
+      const next = ast.tokens.find((token) => token.start >= comment.range[1]);
+      assert.deepEqual(locate(comment, index), {
+        topLevel: comment.range[0] < ast.tokens[0].start,
+        nextCodeLine: next?.loc.start.line ?? null,
+      });
+    }
+  }
+});
+
 test("ambient module attributes are visited in source order and decorated for plugins", () => {
   const text = 'declare module "*.css" with { type: "css" } {}';
   const { ast, diagnostics, visitorKeys, scopeManager } = parseForESLint(text, { filePath: "styles.d.ts" });
@@ -109,6 +138,17 @@ test("type queries retain private identifiers and do not create variable referen
   assert.equal(query.right.parent, query);
   assert.equal(text.slice(...query.right.range), "#field");
   assert.equal(scopeManager().globalScope.through.length, 0);
+});
+
+test("hashbangs end at every JavaScript line terminator", () => {
+  for (const newline of ["\n", "\r\n", "\r", "\u2028", "\u2029"]) {
+    const text = "#!/usr/bin/env node" + newline + "const x = 1;";
+    const { ast, diagnostics } = parseForESLint(text, { filePath: "input.js" });
+    assert.deepEqual(diagnostics, []);
+    assert.equal(ast.comments[0].value, "/usr/bin/env node");
+    assert.deepEqual(ast.body[0].loc.start, { line: 2, column: 0 });
+    assert.deepEqual(ast.tokens[0].loc.start, ast.body[0].loc.start);
+  }
 });
 
 test("parse diagnostics retain source spans", () => {

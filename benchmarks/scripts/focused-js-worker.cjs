@@ -13,7 +13,19 @@ let started;
 let elapsedMs;
 let result;
 
-if (mode === "plugin") {
+if (mode === "eslint-directives" || mode === "mixed-directives") {
+  const engine = new api.CLIEngine({ useEslintrc: false, baseConfig: { rules: { "no-debugger": "error" } } });
+  started = performance.now();
+  const { results } = engine.executeOnText(text, fixturePath);
+  elapsedMs = performance.now() - started;
+  assert.equal(results.length, 1);
+  const { messages, suppressedMessages } = results[0];
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].ruleId, "no-debugger");
+  assert.equal(messages[0].line, count + (mode === "mixed-directives" ? 6 : 3));
+  assert.deepEqual(suppressedMessages.map((message) => message.line), mode === "mixed-directives" ? [2, 5] : [2]);
+  result = { messages, suppressedMessages };
+} else if (mode === "plugin") {
   const linter = new api.Linter();
   let visited = 0;
   linter.defineRule("focused/token-boundary", {

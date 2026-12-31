@@ -13,6 +13,7 @@
 
 const { extname } = require("node:path");
 const { visitorKeys: TS_VISITOR_KEYS } = require("@typescript-eslint/visitor-keys");
+const { sourceLineStartIndices, sourceLocFromIndex, skipLineComment } = require("./source-locations.cjs");
 
 const VISITOR_KEYS = Object.freeze({
   ...TS_VISITOR_KEYS,
@@ -126,33 +127,6 @@ function sourceTypeForFile(filePath, requested) {
   }
   const extension = extname(String(filePath ?? "").toLowerCase());
   return extension === ".cjs" || extension === ".cts" ? "commonjs" : "module";
-}
-
-function lineStartIndices(text) {
-  const indices = [0];
-  for (let index = 0; index < text.length; index += 1) {
-    if (text[index] === "\n") {
-      indices.push(index + 1);
-    }
-  }
-  return indices;
-}
-
-function createLocator(text) {
-  const lineStarts = lineStartIndices(text);
-  return (index) => {
-    let low = 0;
-    let high = lineStarts.length - 1;
-    while (low < high) {
-      const middle = (low + high + 1) >> 1;
-      if (lineStarts[middle] <= index) {
-        low = middle;
-      } else {
-        high = middle - 1;
-      }
-    }
-    return { line: low + 1, column: index - lineStarts[low] };
-  };
 }
 
 function isNode(value) {
@@ -355,17 +329,6 @@ function readWord(text, index, limit) {
     end += chars.length;
   }
   return end;
-}
-
-function skipLineComment(text, index, limit) {
-  while (index < limit) {
-    const code = text.charCodeAt(index);
-    if (code === 0x0a || code === 0x0d || code === 0x2028 || code === 0x2029) {
-      break;
-    }
-    index += 1;
-  }
-  return index;
 }
 
 function readNumber(text, index, limit) {
@@ -614,7 +577,8 @@ function parseForESLint(text, options = {}) {
   const sourceType = sourceTypeForFile(filePath, options.sourceType);
   const file = parse(text, { lang, sourceType, preserveParens: false });
   const program = file.program;
-  const locate = createLocator(text);
+  const lineStarts = sourceLineStartIndices(text);
+  const locate = (index) => sourceLocFromIndex(lineStarts, index);
 
   normalizeTree(program, text, locate, lang);
   program.comments = normalizeComments(program, file.comments, text, locate);

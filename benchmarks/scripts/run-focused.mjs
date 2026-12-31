@@ -15,7 +15,7 @@ const options = parseArgs(process.argv.slice(2));
 if (options.help) {
   console.log(`Usage: node scripts/run-focused.mjs --before-binary=PATH [options]
   --after-binary=PATH       Default: ../zig-out/bin/utoo-lint
-  --before-wrapper=PATH     Required when source-code or plugin scenarios are selected
+  --before-wrapper=PATH     Required for source-code, plugin and directives scenarios
   --after-wrapper=PATH      Default: ../npm/utoo-lint/index.cjs
   --js-binary=PATH          Shared native binary for BOTH wrappers (default: after)
   --before-ref=REF          Baseline source provenance (for example 7addc3f)
@@ -26,13 +26,13 @@ if (options.help) {
   --before-build-mode=MODE --after-build-mode=MODE
                            Per-variant overrides for compiler/build provenance
   --runs=20 --warmups=5 --memory-runs=0 --output=results/focused.json
-  --scenarios=no-shadow,diagnostics,semantic,control,source-code,plugin
+  --scenarios=no-shadow,diagnostics,semantic,control,source-code,plugin,directives
   --shadow-counts=500,2000,8000 --diagnostic-lines=4000
   --semantic-references=8000 --control-files=1000 --control-statements=30
   --js-statements=2000
 No compilation is performed. Native timings include text output and process startup.
-JS timings exclude module/parser setup for SourceCode and time all of Linter.verify
-for plugins. Raw fresh-process wall times are also recorded. Fixtures are temporary.`);
+JS timings exclude setup for SourceCode and include the full lint call for plugins
+and directives. Raw fresh-process wall times are also recorded. Fixtures are temporary.`);
   process.exit(0);
 }
 
@@ -45,11 +45,12 @@ const semanticReferences = integer(options["semantic-references"], 8000, "semant
 const controlFiles = integer(options["control-files"], 1000, "control-files", 1);
 const controlStatements = integer(options["control-statements"], 30, "control-statements", 1);
 const jsStatements = integer(options["js-statements"], 2000, "js-statements", 1);
-const groups = new Set((options.scenarios ?? "no-shadow,diagnostics,semantic,control,source-code,plugin").split(","));
+const scenarioNames = ["no-shadow", "diagnostics", "semantic", "control", "source-code", "plugin", "directives"];
+const groups = new Set(options.scenarios?.split(",") ?? scenarioNames);
 for (const group of groups) {
-  if (!["no-shadow", "diagnostics", "semantic", "control", "source-code", "plugin"].includes(group)) throw new Error(`Unknown scenario: ${group}`);
+  if (!scenarioNames.includes(group)) throw new Error(`Unknown scenario: ${group}`);
 }
-const hasJavaScript = groups.has("source-code") || groups.has("plugin");
+const hasJavaScript = groups.has("source-code") || groups.has("plugin") || groups.has("directives");
 for (const required of hasJavaScript ? ["before-binary", "before-wrapper"] : ["before-binary"]) {
   if (!options[required]) throw new Error(`--${required} is required`);
 }
@@ -106,6 +107,16 @@ try {
     }
   }
 
+  if (groups.has("directives")) {
+    for (const mode of ["eslint-directives", "mixed-directives"]) {
+      const source = "// eslint-disable-next-line no-debugger\ndebugger;\n"
+        + (mode === "mixed-directives" ? "// utlint-ignore no-debugger\n/* comment */\ndebugger;\n" : "")
+        + "void 0;\n".repeat(jsStatements) + "debugger;\n";
+      const target = await fixture(`${mode}.js`, source);
+      scenarios.push({ name: `directives/${mode}-${jsStatements}-statements`, kind: "js", mode, target, count: jsStatements });
+    }
+  }
+
   const variantProvenance = await Promise.all(variants.map(async (variant) => ({
     ...variant,
     zigVersion: commandOutput(variant.zig, ["version"]),
@@ -133,7 +144,7 @@ try {
     methodology: {
       sampling: "Paired rounds, alternating before/after order; fresh process per sample; warm filesystem cache, cold JS process/JIT",
       nativeTimer: "Wall-clock spawnSync of native text CLI, including startup and captured output",
-      jsTimer: "Worker performance.now: SourceCode queries exclude parser/setup; plugin includes all of Linter.verify; process wall time also retained",
+      jsTimer: "Worker performance.now measures SourceCode queries after setup, Linter.verify for plugins and CLIEngine.executeOnText for directives. Process wall time is also retained.",
       validation: "Before timing: equal complete parsed native JSON and exact text stdout/stderr; JS complete API outputs/messages hashed. Every timing sample must retain matching output",
       memory: "Optional native-only system time RSS measurements, separate from timing; worker nodePeakRssKiB is Node self high-water RSS captured before result hashing and excludes native subprocesses"
     }
