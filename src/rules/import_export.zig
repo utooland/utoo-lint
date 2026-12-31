@@ -85,7 +85,9 @@ pub fn run(
 
     for (tree.extra(program.body)) |statement_index| {
         switch (tree.data(statement_index)) {
-            .export_default_declaration => try state.add("default", statement_index),
+            .export_default_declaration => |declaration| {
+                if (!isOverloadSignature(tree, declaration.declaration)) try state.add("default", statement_index);
+            },
             .export_named_declaration => |declaration| try collectNamedDeclaration(
                 allocator,
                 io,
@@ -151,8 +153,17 @@ fn collectNamedDeclaration(
         try state.add(exported, specifier.exported);
     }
 
-    if (declaration.declaration == .null) return;
+    if (declaration.declaration == .null or isOverloadSignature(tree, declaration.declaration)) return;
     try collectDeclarationNames(allocator, tree, declaration.declaration, declaration_index, state);
+}
+
+// TSDeclareFunction introduces a signature, not another implementation.
+// Keep it in the module's export map for consumers of declaration files.
+fn isOverloadSignature(tree: *const ast.Tree, index: ast.NodeIndex) bool {
+    return switch (tree.data(index)) {
+        .function => |function| function.type == .ts_declare_function,
+        else => false,
+    };
 }
 
 fn collectExportAll(

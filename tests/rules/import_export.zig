@@ -30,6 +30,24 @@ test "reports import/export for duplicate local exports" {
     try std.testing.expectEqual(.warning, ruleDiagnostic(result, 0).severity);
 }
 
+test "import/export skips TypeScript signatures and checks the implementation" {
+    for ([_][]const u8{
+        "export function read(x: number): number; export function read(x: string): string; export function read(x: unknown) { return x; }",
+        "export default function read(x: number): number; export default function read(x: string): string; export default function read(x: unknown) { return x; }",
+        "export declare function read(x: number): number; export declare function read(x: string): string;",
+    }) |source| {
+        var result = try lint.lintSourceWithIo(std.testing.allocator, std.testing.io, source, "fixture.ts", .{});
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expect(!helpers.hasRule(result, "parse"));
+        try std.testing.expect(!helpers.hasRule(result, lint.rules.import_export.id));
+    }
+
+    const source = "export function read(x: number): number; export function read(x: number) { return x; } export { read };";
+    var result = try lint.lintSourceWithIo(std.testing.allocator, std.testing.io, source, "fixture.ts", .{ .parser_semantic_errors = false });
+    defer result.deinit(std.testing.allocator);
+    try std.testing.expectEqual(@as(usize, 2), helpers.countRule(result, lint.rules.import_export.id));
+}
+
 test "reports import/export for duplicate star exports and empty star exports" {
     var tmp = std.testing.tmpDir(.{});
     defer tmp.cleanup();

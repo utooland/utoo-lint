@@ -207,6 +207,8 @@ test "React function component type arguments declare props" {
         "import * as R from 'react'; export const Example: R.FunctionComponent<{ value: string }> = ({ value }) => <span>{value}</span>;",
         "import type { FC as Component } from 'react'; type Props = { value: string }; export const Example: Component<Props> = props => <span>{props.value}</span>;",
         "import { FunctionComponent } from 'react'; interface Props { value: string } export const Example: FunctionComponent<Props> = props => <span>{props.value}</span>;",
+        "import React from 'react'; type Props = { value: string }; const Example: React.ForwardRefRenderFunction<HTMLSpanElement, Props> = (props, ref) => <span ref={ref}>{props.value}</span>;",
+        "import type { ForwardRefRenderFunction as Render } from 'react'; const Example: Render<HTMLSpanElement, { value: string }> = ({value}, ref) => <span ref={ref}>{value}</span>;",
     };
     for (sources) |source| {
         var result = try lint.lintSource(std.testing.allocator, source, "fixture.tsx", propTypesOnly());
@@ -216,10 +218,30 @@ test "React function component type arguments declare props" {
     for ([_][]const u8{
         "import React from 'react'; export const Example: React.FC<{ declared: string }> = props => <span>{props.missing}</span>;",
         "import { FC } from './other'; export const Example: FC<{ value: string }> = props => <span>{props.value}</span>;",
+        "import React from 'react'; const Example: React.ForwardRefRenderFunction<{ value: string }> = props => <span>{props.value}</span>;",
+        "import React from 'react'; const Example: React.ForwardRefRenderFunction<{ missing: string }, { value: string }> = props => <span>{props.missing}</span>;",
+        "import type { ForwardRefRenderFunction } from './other'; const Example: ForwardRefRenderFunction<unknown, { value: string }> = props => <span>{props.value}</span>;",
     }) |source| {
         var result = try lint.lintSource(std.testing.allocator, source, "fixture.tsx", propTypesOnly());
         defer result.deinit(std.testing.allocator);
         try std.testing.expectEqual(@as(usize, 1), helpers.countRule(result, lint.rules.react_prop_types.id));
+    }
+}
+
+test "React class props use the first type argument and preserve runtime propTypes" {
+    const cases = [_]struct { source: []const u8, count: usize }{
+        .{ .source = "import React from 'react'; interface Props { value: string } class Example extends React.Component<Props> { render() { return <span>{this.props.value}</span>; } }", .count = 0 },
+        .{ .source = "import { PureComponent as Base } from 'react'; class Example extends Base<{ value: string }> { render() { return <span>{this.props.value}</span>; } }", .count = 0 },
+        .{ .source = "import * as R from 'react'; class Example extends R.PureComponent<{ value: string }, { missing: string }> { render() { return <span>{this.props.value}{this.props.missing}</span>; } }", .count = 1 },
+        .{ .source = "import React from 'react'; class Example extends React.Component<{ value: string }> { static propTypes = { other: PropTypes.string }; render() { return <span>{this.props.value}{this.props.other}</span>; } }", .count = 0 },
+        .{ .source = "import { Component } from './other'; class Example extends Component<{ missing: string }> { render() { return <span>{this.props.missing}</span>; } }", .count = 1 },
+    };
+    for (cases) |case| {
+        var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.tsx", propTypesOnly());
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expect(!helpers.hasRule(result, "parse"));
+        try std.testing.expectEqual(case.count, helpers.countRule(result, lint.rules.react_prop_types.id));
+        if (case.count == 1) try std.testing.expectEqualStrings("'missing' is missing in props validation", result.diagnostics[0].message);
     }
 }
 
