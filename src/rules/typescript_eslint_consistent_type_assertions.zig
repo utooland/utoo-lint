@@ -25,7 +25,7 @@ pub fn checkAsExpression(
 ) Allocator.Error!void {
     if (isConstType(tree, expression.type_annotation)) return;
 
-    if (try checkLiteralAssertion(allocator, diagnostics, tree, expression.expression, index, ctx, options)) return;
+    if (try checkLiteralAssertion(allocator, diagnostics, tree, expression.expression, expression.type_annotation, index, ctx, options)) return;
 
     const type_text = sourceText(tree, expression.type_annotation);
     switch (options.assertion_style) {
@@ -60,7 +60,7 @@ pub fn checkTypeAssertion(
     options: Options,
 ) Allocator.Error!void {
     if (isConstType(tree, assertion.type_annotation)) return;
-    if (try checkLiteralAssertion(allocator, diagnostics, tree, assertion.expression, index, ctx, options)) return;
+    if (try checkLiteralAssertion(allocator, diagnostics, tree, assertion.expression, assertion.type_annotation, index, ctx, options)) return;
 
     const type_text = sourceText(tree, assertion.type_annotation);
 
@@ -91,11 +91,18 @@ fn checkLiteralAssertion(
     diagnostics: *core.DiagnosticList,
     tree: *const ast.Tree,
     expression: ast.NodeIndex,
+    type_annotation: ast.NodeIndex,
     index: ast.NodeIndex,
     ctx: *traverser.basic.Ctx,
     options: Options,
 ) Allocator.Error!bool {
     const literal = literalAssertionKind(tree, expression) orelse return false;
+    // The literal restriction exempts any and unknown. The caller still
+    // enforces assertionStyle, including a complete ban on assertions.
+    if (type_annotation != .null) switch (tree.data(type_annotation)) {
+        .ts_any_keyword, .ts_unknown_keyword => return false,
+        else => {},
+    };
     const mode = switch (literal) {
         .object => options.object_literal_type_assertions,
         .array => options.array_literal_type_assertions,

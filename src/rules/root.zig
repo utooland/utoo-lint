@@ -3345,7 +3345,7 @@ const BasicVisitor = struct {
             try alipay_ant_prefer_managed_resource.checkStringLiteral(self.allocator, self.diagnostics, ctx.tree, literal, index);
         }
         if (self.options.no_useless_escape) {
-            try no_useless_escape.checkStringLiteral(self.allocator, self.diagnostics, ctx.tree, index);
+            try no_useless_escape.checkStringLiteral(self.allocator, self.diagnostics, ctx.tree, index, ctx.path.parent() orelse .null);
         }
         return .proceed;
     }

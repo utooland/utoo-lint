@@ -16,7 +16,11 @@ pub fn checkStringLiteral(
     diagnostics: *core.DiagnosticList,
     tree: *const ast.Tree,
     index: ast.NodeIndex,
+    parent: ast.NodeIndex,
 ) Allocator.Error!void {
+    // Quoted JSX attributes contain literal backslashes. Strings in JSX
+    // expression containers still follow JavaScript escape rules.
+    if (parent != .null and tree.data(parent) == .jsx_attribute) return;
     const source = sourceSlice(tree, index) orelse return;
     if (source.len < 2) return;
 
