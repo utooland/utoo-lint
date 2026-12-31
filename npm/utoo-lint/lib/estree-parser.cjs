@@ -14,7 +14,11 @@
 const { extname } = require("node:path");
 const { visitorKeys: TS_VISITOR_KEYS } = require("@typescript-eslint/visitor-keys");
 
-const VISITOR_KEYS = Object.freeze({ ...TS_VISITOR_KEYS });
+const VISITOR_KEYS = Object.freeze({
+  ...TS_VISITOR_KEYS,
+  // Yuku also exposes import attributes on ambient module declarations.
+  TSModuleDeclaration: ["id", "attributes", "body"]
+});
 
 const NON_CHILD_KEYS = new Set(["type", "start", "end", "range", "loc", "parent", "comments", "tokens"]);
 

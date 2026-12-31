@@ -84,6 +84,33 @@ test("comments and hashbangs retain UTF-16 ranges and stay out of the token stre
   assert.equal("hashbang" in ast, false);
 });
 
+test("ambient module attributes are visited in source order and decorated for plugins", () => {
+  const text = 'declare module "*.css" with { type: "css" } {}';
+  const { ast, diagnostics, visitorKeys, scopeManager } = parseForESLint(text, { filePath: "styles.d.ts" });
+  assert.deepEqual(diagnostics, []);
+  const declaration = ast.body[0];
+  const [attribute] = declaration.attributes;
+  assert.deepEqual(visitorKeys[declaration.type], ["id", "attributes", "body"]);
+  assert.equal(attribute.parent, declaration);
+  assert.equal(attribute.key.parent, attribute);
+  assert.equal(attribute.value.parent, attribute);
+  assert.equal(text.slice(...attribute.range), 'type: "css"');
+  assert.equal(attribute.loc.start.column, text.indexOf("type:"));
+  assert.equal(ast.tokens.find((token) => token.start === attribute.key.start).type, "Identifier");
+  assert.equal(scopeManager().globalScope.through.length, 0);
+});
+
+test("type queries retain private identifiers and do not create variable references", () => {
+  const text = "class C { #field = 1; copy: typeof this.#field; }";
+  const { ast, diagnostics, scopeManager } = parseForESLint(text, { filePath: "input.ts" });
+  assert.deepEqual(diagnostics, []);
+  const query = ast.body[0].body.body[1].typeAnnotation.typeAnnotation.exprName;
+  assert.equal(query.right.type, "PrivateIdentifier");
+  assert.equal(query.right.parent, query);
+  assert.equal(text.slice(...query.right.range), "#field");
+  assert.equal(scopeManager().globalScope.through.length, 0);
+});
+
 test("parse diagnostics retain source spans", () => {
   const text = "const value = ;";
   const { diagnostics } = parseForESLint(text, { filePath: "input.js" });
