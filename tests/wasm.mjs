@@ -84,6 +84,22 @@ test("no-namespace defaults reject declarations while preserving explicit and ex
   }
 });
 
+test("TypeScript private type queries and ambient module attributes survive the WASM boundary", () => {
+  const source = "class C { #id = 1; copy: typeof this.#id; #unused = 2; }";
+  const result = linter.lint(source, {
+    filePath: "fields.ts",
+    rules: { "no-unused-private-class-members": "error" },
+  });
+  assert.deepEqual(result.diagnostics.map(({ ruleId, column }) => [ruleId, column]), [
+    ["no-unused-private-class-members", source.indexOf("#unused") + 1],
+  ]);
+  const ambient = linter.lint('declare module "*.css" with { type: "css" } {}', {
+    filePath: "styles.d.ts",
+    rules: {},
+  });
+  assert.deepEqual(ambient.diagnostics, []);
+});
+
 test("returns every overlapping ESLint suppression", () => {
   const source = [
     "/* eslint-disable no-extra-semi -- generated */",
