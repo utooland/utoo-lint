@@ -43,6 +43,7 @@ pub const ComponentInfo = struct {
     node: ast.NodeIndex = .null,
     detected: bool = false,
     ignore_props_validation: bool = false,
+    has_props_declaration: bool = false,
     function_nodes: std.ArrayList(ast.NodeIndex) = .empty,
     class_nodes: std.ArrayList(ast.NodeIndex) = .empty,
     declared_props: std.ArrayList(DeclaredProp) = .empty,
@@ -398,6 +399,8 @@ fn reactPropsArgumentIndex(tree: *const ast.Tree, type_name: ast.NodeIndex) ?usi
 
 fn collectComponentTypeProps(allocator: Allocator, tree: *const ast.Tree, state: *State, component_index: usize, annotation: ast.NodeIndex) Allocator.Error!void {
     const component = &state.components.items[component_index];
+    if (annotation == .null) return;
+    component.has_props_declaration = true;
     const unresolved = try collectTypeProps(allocator, tree, state.symbols, annotation, &component.declared_props, 0);
     component.ignore_props_validation = component.ignore_props_validation or unresolved;
 }
@@ -483,6 +486,7 @@ fn collectExpressionStatement(
     const target = propTypesAssignmentTarget(tree, assignment.left) orelse return;
     const component_index = try state.ensureComponent(allocator, target.component, assignment.left, false);
     if (target.prop) |prop| {
+        state.components.items[component_index].has_props_declaration = true;
         try addDeclaredPropValue(allocator, tree, &state.components.items[component_index].declared_props, prop, assignment.left, assignment.right, custom_validators);
     } else {
         try collectPropTypesObject(allocator, tree, assignment.right, component_index, state, custom_validators);
@@ -546,14 +550,19 @@ fn collectPropTypesObject(
         else => return,
     };
 
+    // An empty validator object is still a declaration. A spread can supply
+    // validators this file does not enumerate.
+    const component = &state.components.items[component_index];
+    component.has_props_declaration = true;
     for (tree.extra(object.properties)) |property_index| {
         switch (tree.data(property_index)) {
+            .spread_element => component.ignore_props_validation = true,
             .object_property => |property| {
                 const name = propertyName(tree, property.key, property.computed) orelse continue;
                 try addDeclaredPropValue(
                     allocator,
                     tree,
-                    &state.components.items[component_index].declared_props,
+                    &component.declared_props,
                     name,
                     property_index,
                     property.value,
@@ -961,10 +970,9 @@ fn finish(
     skip_undeclared: bool,
     ignore: *const core.ReactPropTypesIgnoreNames,
 ) Allocator.Error!void {
-    if (skip_undeclared) return;
-
     for (state.components.items) |component| {
         if (!component.detected or component.ignore_props_validation) continue;
+        if (skip_undeclared and !component.has_props_declaration) continue;
         for (component.used_props.items) |used| {
             if (ignore.ignoresPath(used.name)) continue;
             if (isDeclared(component.declared_props.items, used.name)) continue;

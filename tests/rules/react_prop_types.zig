@@ -54,6 +54,46 @@ test "supports configured react/prop-types skipUndeclared" {
     try std.testing.expect(!helpers.hasRule(result, lint.rules.react_prop_types.id));
 }
 
+test "react/prop-types skipUndeclared validates components with declarations, including empty ones" {
+    const cases = [_]struct { source: []const u8, count: usize }{
+        .{ .source = "function Card(props) { return <div>{props.name}</div>; }", .count = 0 },
+        .{ .source = "function Card(props) { return <div>{props.name}</div>; } Card.propTypes = {};", .count = 1 },
+        .{ .source = "function Card({title, name}) { return <div>{title}{name}</div>; } Card.propTypes = {title: PropTypes.string};", .count = 1 },
+        .{ .source = "function Card(props) { return <div>{props.name}</div>; } Card.propTypes.title = PropTypes.string;", .count = 1 },
+        .{ .source = "function Card(props: {}) { return <div>{props.name}</div>; }", .count = 1 },
+        .{ .source = "function Card(props: {title: string}) { return <div>{props.title}{props.name}</div>; }", .count = 1 },
+        .{ .source = "class Card extends React.Component { static propTypes = {}; render() { return <div>{this.props.name}</div>; } }", .count = 1 },
+        .{ .source = "function Card(props) { return <div>{props.name}</div>; } Card.propTypes = {...external};", .count = 0 },
+        .{ .source = "function Card(props: Other) { return <div>{props.name}</div>; }", .count = 0 },
+    };
+    for (cases) |case| {
+        var options = propTypesOnly();
+        options.react_prop_types_skip_undeclared = true;
+        var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.tsx", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(case.count, result.diagnostics.len);
+        if (case.count != 0) try std.testing.expectEqualStrings("'name' is missing in props validation", result.diagnostics[0].message);
+    }
+}
+
+test "react/prop-types skipUndeclared applies per component and preserves ignore" {
+    const source =
+        \\function Unchecked(props) { return <div>{props.value}</div>; }
+        \\function Checked(props) { return <div>{props.value}{props.label}</div>; }
+        \\Checked.propTypes = {};
+    ;
+    var config = try std.json.parseFromSlice(std.json.Value, std.testing.allocator,
+        \\["warn",{"skipUndeclared":true,"ignore":["value"]}]
+    , .{});
+    defer config.deinit();
+    var options = lint.Options.allDisabled();
+    try options.setByRuleConfigValue("react/prop-types", config.value);
+    var result = try lint.lintSource(std.testing.allocator, source, "fixture.tsx", options);
+    defer result.deinit(std.testing.allocator);
+    try std.testing.expectEqual(1, result.diagnostics.len);
+    try std.testing.expectEqualStrings("'label' is missing in props validation", result.diagnostics[0].message);
+}
+
 test "supports configured react/prop-types ignore" {
     var config = try std.json.parseFromSlice(
         std.json.Value,
