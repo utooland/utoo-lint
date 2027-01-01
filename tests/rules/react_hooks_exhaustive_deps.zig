@@ -246,3 +246,20 @@ test "method calls and ref current accesses depend on their objects" {
         }
     }
 }
+
+test "react-hooks/exhaustive-deps checks named callbacks without mistaking opaque expressions for functions" {
+    const source =
+        \\function App({value, cb}) {
+        \\  const read = () => value;
+        \\  useCallback(cb, [cb]);
+        \\  useMemo(read, [value]);
+        \\  useEffect(read, []);
+        \\  useCallback(wrap(cb), [cb]);
+        \\}
+    ;
+    var result = try lint.lintSource(std.testing.allocator, source, "test.jsx", optionsOnly());
+    defer result.deinit(std.testing.allocator);
+    try std.testing.expectEqual(2, result.diagnostics.len);
+    try std.testing.expect(std.mem.indexOf(u8, result.diagnostics[0].message, "missing dependency: 'value'") != null);
+    try std.testing.expect(std.mem.indexOf(u8, result.diagnostics[1].message, "whose dependencies are unknown") != null);
+}

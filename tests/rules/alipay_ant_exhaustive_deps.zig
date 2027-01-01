@@ -113,6 +113,48 @@ test "isolates dependencies for each @alipay/ant/exhaustive-deps callback" {
     try std.testing.expect(std.mem.indexOf(u8, result.diagnostics[1].message, "missing dependency: 'second'") != null);
 }
 
+test "named callbacks use lexical bindings and direct dependencies" {
+    const valid = [_][]const u8{
+        "function App({cb}) { useCallback(cb, [cb]); useEffect(cb); }",
+        "function App({x}) { const read = () => x; useMemo(read, [x]); }",
+        "function App({x}) { const read = () => x; useMemo(read, [read]); }",
+        "function App({x}) { function read() { return x; } useCallback(read, [x]); }",
+        "function App({x}) { const read = wrap(x); useMemo(read, [read]); }",
+        "function App({cb}) { useImperativeHandle(ref, cb, [, cb]); }",
+        "import { read } from './values'; function App() { useMemo(read, []); }",
+        "const read = () => 1; function App() { useMemo(read, []); }",
+    };
+    for (valid) |source| {
+        var result = try lint.lintSource(std.testing.allocator, source, "test.tsx", optionsOnly());
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(0, result.diagnostics.len);
+    }
+}
+
+test "named callbacks report captures and fall back to the callback for opaque values" {
+    const cases = [_]struct { source: []const u8, span: []const u8, message: []const u8 }{
+        .{ .source = "function App({x}) { const cb = () => x; useMemo(cb, []); }", .span = "[]", .message = "missing dependency: 'x'" },
+        .{ .source = "function App({x}) { useCallback(cb, []); function cb() { return x; } }", .span = "[]", .message = "missing dependency: 'x'" },
+        .{ .source = "function App({x}) { const cb = function() { return x; }; useEffect(cb, []); }", .span = "[]", .message = "missing dependency: 'x'" },
+        .{ .source = "const cb = () => 0; function App({cb}) { useMemo(cb, []); }", .span = "useMemo", .message = "missing dependency: 'cb'" },
+        .{ .source = "function App({cb}) { React.useCallback(cb, [cb.call]); }", .span = "React.useCallback", .message = "missing dependency: 'cb'" },
+        .{ .source = "function App({x}) { const cb = wrap(x); useMemo(cb, []); }", .span = "useMemo", .message = "missing dependency: 'cb'" },
+        .{ .source = "function App({x}) { let cb = () => x; cb = next(); useMemo(cb, [x]); }", .span = "useMemo", .message = "missing dependency: 'cb'" },
+        .{ .source = "function App({cb}) { useMemo(cb); }", .span = "useMemo", .message = "only one argument" },
+        .{ .source = "function App({cb}) { React.useEffect(cb, []); }", .span = "React.useEffect", .message = "React Hook useEffect has a missing dependency: 'cb'" },
+        .{ .source = "function App({x}) { function cb() { cb(); return x; } useEffect(cb, [x]); }", .span = "[x]", .message = "missing dependency: 'cb'" },
+        .{ .source = "function App({x}) { const cb = function inner() { inner(); return x; }; useEffect(cb, []); }", .span = "[]", .message = "missing dependency: 'x'" },
+    };
+    for (cases) |case| {
+        var result = try lint.lintSource(std.testing.allocator, case.source, "test.tsx", optionsOnly());
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(1, result.diagnostics.len);
+        const diagnostic = result.diagnostics[0];
+        try std.testing.expectEqualStrings(case.span, case.source[diagnostic.span.start..diagnostic.span.end]);
+        try std.testing.expect(std.mem.indexOf(u8, diagnostic.message, case.message) != null);
+    }
+}
+
 test "can disable @alipay/ant/exhaustive-deps" {
     const source =
         \\function App({ foo }) {
