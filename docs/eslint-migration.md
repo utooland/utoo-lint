@@ -51,6 +51,10 @@ Common low-cost items:
   `react/jsx-no-target-blank`, and `@typescript-eslint/no-unused-vars`.
 - `files` and `ignores`: simple flat config patterns are copied by the
   migrator and used by the JS wrapper/API.
+- For `@typescript-eslint/restrict-plus-operands`, an explicit legacy
+  `checkCompoundAssignments: false` disables checks on `+=` while keeping
+  `+` checks enabled. The newer `skipCompoundAssignments` takes precedence
+  when both options are present. By default, the native rule checks both.
 - Formatter rules: `prettier/prettier` is ignored by the migrator because
   formatting should stay outside `utoo-lint`.
 

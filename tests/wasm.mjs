@@ -446,6 +446,18 @@ test("validates and fixes Jest titles with configured options", () => {
   assert.equal(fixed.diagnostics.length, 0);
 });
 
+test("respects legacy restrict-plus-operands compound assignment options", () => {
+  const rule = "@typescript-eslint/restrict-plus-operands";
+  for (const check of [false, true]) {
+    const result = linter.lint("let n: number = 0; n += 'x'; n + 'x';", {
+      filePath: "compound.ts",
+      rules: { [rule]: ["warn", { checkCompoundAssignments: check }] },
+    });
+    const diagnostics = result.diagnostics.filter((item) => item.ruleId === rule);
+    assert.equal(diagnostics.length, check ? 2 : 1);
+  }
+});
+
 test("applies control-flow-aware no-useless-assignment analysis", () => {
   const result = linter.lint(
     "let value = 1; console.log(value); value = 2;",
