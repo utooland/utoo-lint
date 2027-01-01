@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifyPlaygroundHeaders } from './verify-headers.mjs';
 import { verifyInlineParserWasm } from './verify-yuku-wasm.mjs';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -149,18 +150,7 @@ if (!indexHtml.includes('"path":"/playground"')) {
 }
 
 const headers = await readFile(path.join(clientDir, '_headers'), 'utf8');
-for (const directive of [
-  "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  'X-Content-Type-Options: nosniff',
-  'X-Frame-Options: DENY',
-]) {
-  if (!headers.includes(directive)) {
-    throw new Error(`missing security header directive: ${directive}`);
-  }
-}
+verifyPlaygroundHeaders(headers, { standalone: true });
 
 for (const match of indexHtml.matchAll(/(?:href|src)="([^"]+)"/g)) {
   if (/^https?:\/\//.test(match[1])) {

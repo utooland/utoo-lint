@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { access, readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifyPlaygroundHeaders } from '../apps/playground/scripts/verify-headers.mjs';
 import { verifyInlineParserWasm } from '../apps/playground/scripts/verify-yuku-wasm.mjs';
 
 const repoDir = path.resolve(
@@ -878,16 +879,7 @@ if (redirects.includes('/*')) {
 }
 
 const headers = await readFile(await requireFile('_headers'), 'utf8');
-for (const directive of [
-  '/playground/*',
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "frame-ancestors 'none'",
-  'X-Content-Type-Options: nosniff',
-]) {
-  if (!headers.includes(directive)) {
-    throw new Error(`missing unified header directive: ${directive}`);
-  }
-}
+verifyPlaygroundHeaders(headers);
 
 console.log(
   `verified unified site (${(await collectFiles(siteDir)).length} files, ${wasmFiles.length} WASM assets)`,

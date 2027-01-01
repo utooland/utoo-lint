@@ -4,3 +4,9 @@
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/playground/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform

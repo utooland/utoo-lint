@@ -55,6 +55,11 @@ subpath. The repository-level `site:build` command builds the dumi docs, copies
 this output into `dist/site/playground`, and writes the Cloudflare Pages control
 files at the unified site root.
 
+The Playground HTML uses `Cache-Control: no-transform` to prevent Cloudflare
+from [injecting the Web Analytics beacon](https://developers.cloudflare.com/web-analytics/faq/).
+Its content security policy allows only local scripts and connections. Keep
+the cache rule on the HTML route so it leaves the docs and static assets alone.
+
 The production Playground is deployed to
 [`utlint.umijs.org/playground/`](https://utlint.umijs.org/playground/).
 
