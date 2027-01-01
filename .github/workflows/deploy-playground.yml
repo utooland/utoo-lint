@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - ".github/workflows/deploy-playground.yml"
+      - ".github/actions/setup-zig/**"
       - ".dumi/**"
       - ".dumirc.ts"
       - "apps/playground/**"
@@ -55,7 +56,7 @@ jobs:
           submodules: recursive
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -67,9 +68,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Setup Zig
-        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2
-        with:
-          version: 0.17.0
+        uses: ./.github/actions/setup-zig
 
       - name: Build and audit site
         run: pnpm site:build
