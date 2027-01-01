@@ -33,6 +33,7 @@
 - 规则严重级别：支持 `"off"`、`"warn"`、`"warning"`、`"error"`、`0`、`1`、`2`、布尔值和 ESLint 风格数组。
 - 规则名称：继续使用 `no-debugger`、`react/jsx-no-target-blank`、`@typescript-eslint/no-unused-vars` 等规范 ESLint 规则 ID。
 - `files` 和 `ignores`：简单的扁平配置模式会由迁移器复制，并由 JS 封装层/API 使用。
+- `@typescript-eslint/restrict-plus-operands` 默认检查 `+` 和 `+=`。旧配置中显式设置的 `checkCompoundAssignments: false` 只会跳过 `+=`。两个选项同时出现时，优先使用新版的 `skipCompoundAssignments`。
 - 格式化规则：迁移器会忽略 `prettier/prettier`，因为格式化应继续留在 `utoo-lint` 之外。
 
 常见的中高成本项目：

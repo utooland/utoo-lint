@@ -24,7 +24,7 @@ jobs:
           submodules: recursive
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -36,14 +36,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Setup Zig
-        uses: mlugg/setup-zig@v2
-        with:
-          version: 0.17.0
+        uses: ./.github/actions/setup-zig
 
+      # The native suites use the same OS, architecture and Zig toolchain.
+      # Keep the package build and all Node-facing checks in every matrix job.
       - name: Check Zig formatting
+        if: strategy.job-index == 0
         run: zig fmt --check build.zig src tests
 
-      - name: Test
+      - name: Test native rules and snapshots
+        if: strategy.job-index == 0
         run: zig build test -Doptimize=fast -j1
 
       - name: Build
@@ -53,18 +55,7 @@ jobs:
         run: ./scripts/package-npm.sh
 
       - name: Verify npm wrapper
-        run: |
-          node npm/utoo-lint/bin/utoo-lint.js --no-config test/fixtures/bad.ts
-          frontend_fixture="$(mktemp -d)"
-          trap 'rm -rf "$frontend_fixture"' EXIT
-          mkdir -p "$frontend_fixture/src"
-          cp npm/utoo-lint/configs/frontend.json "$frontend_fixture/utlint.config.json"
-          cp test/fixtures/bad.ts "$frontend_fixture/src/bad.ts"
-          set +e
-          node npm/utoo-lint/bin/utoo-lint.js --config="$frontend_fixture/utlint.config.json" "$frontend_fixture/src/bad.ts"
-          status=$?
-          set -e
-          test "$status" -eq 1
+        run: node --test scripts/verify-npm-wrapper.test.mjs
 
       - name: Test npm package
         run: pnpm --dir npm/utoo-lint test
@@ -79,7 +70,7 @@ jobs:
           submodules: recursive
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -94,9 +85,7 @@ jobs:
         run: pnpm test:release-publish
 
       - name: Setup Zig
-        uses: mlugg/setup-zig@v2
-        with:
-          version: 0.17.0
+        uses: ./.github/actions/setup-zig
 
       - name: Build and stage WebAssembly package
         run: pnpm package:wasm
