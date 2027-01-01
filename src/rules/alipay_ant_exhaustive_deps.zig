@@ -13,6 +13,7 @@ pub const Options = struct {
     additional_hooks: core.ReactHooksAdditionalHooksPattern = .{},
     report_unnecessary_dependencies: bool = false,
     report_unstable_dependencies: bool = false,
+    group_dependency_reports: bool = false,
 };
 
 const SymbolId = traverser.semantic.SymbolId;
@@ -26,7 +27,7 @@ pub fn run(
     tree: *const ast.Tree,
     symbol_table: traverser.semantic.SymbolTable,
 ) Allocator.Error!void {
-    return runWithOptions(allocator, diagnostics, tree, symbol_table, .{});
+    return runWithOptions(allocator, diagnostics, tree, symbol_table, .{ .group_dependency_reports = true });
 }
 
 pub fn runWithOptions(
@@ -249,7 +250,7 @@ const Visitor = struct {
         if (!isFunctionLike(ctx.tree, callback)) {
             try self.reportFmt(
                 ctx.tree,
-                callback,
+                if (self.options.group_dependency_reports) call.callee else callback,
                 "React Hook {s} received a function whose dependencies are unknown. Pass an inline function instead.",
                 .{hook.source},
             );
@@ -275,7 +276,7 @@ const Visitor = struct {
         var declared = std.StringHashMap(ast.NodeIndex).init(self.allocator);
         defer declared.deinit();
 
-        var duplicate: ?[]const u8 = null;
+        var duplicates = std.array_hash_map.String(void).empty;
         switch (ctx.tree.data(deps_node)) {
             .array_expression => |array| {
                 for (ctx.tree.extra(array.elements)) |element| {
@@ -309,7 +310,7 @@ const Visitor = struct {
                                 continue;
                             };
                             if (declared.contains(key)) {
-                                if (duplicate == null) duplicate = key;
+                                try duplicates.put(key_allocator, key, {});
                             } else {
                                 try declared.put(key, unwrapped);
                             }
@@ -333,6 +334,7 @@ const Visitor = struct {
             .allocator = key_allocator,
             .callback_span = ctx.tree.span(callback),
             .used = &used,
+            .stable_dependencies = if (self.options.group_dependency_reports and !hook.is_effect) &declared else null,
             .symbol_table = self.symbol_table,
             .reference_lookup = self.reference_lookup,
             .stable_symbols = self.stable_symbols,
@@ -341,7 +343,13 @@ const Visitor = struct {
         callback_tree.root = callback;
         try traverser.basic.traverse(DependencyVisitor, &callback_tree, &dep_visitor);
 
-        if (duplicate) |name| {
+        if (self.options.group_dependency_reports) {
+            try self.reportDependencyGroup(key_allocator, ctx.tree, hook, deps_node, &used, &declared, duplicates.keys());
+            return .proceed;
+        }
+
+        if (duplicates.count() != 0) {
+            const name = duplicates.keys()[0];
             try self.reportFmt(
                 ctx.tree,
                 deps_node,
@@ -388,6 +396,65 @@ const Visitor = struct {
         return .proceed;
     }
 
+    fn reportDependencyGroup(
+        self: *Visitor,
+        allocator: Allocator,
+        tree: *const ast.Tree,
+        hook: ReactiveHook,
+        deps: ast.NodeIndex,
+        used: *const std.StringHashMap(ast.NodeIndex),
+        declared: *const std.StringHashMap(ast.NodeIndex),
+        duplicates: []const []const u8,
+    ) Allocator.Error!void {
+        // The Ant rule emits one diagnostic per array. Missing dependencies
+        // take precedence over unnecessary entries, then duplicates.
+        var keys: std.ArrayList([]const u8) = .empty;
+        var used_keys = used.keyIterator();
+        while (used_keys.next()) |key| {
+            if (!declaredSatisfies(declared, key.*) and !hasParentKey(used, key.*)) {
+                try keys.append(allocator, key.*);
+            }
+        }
+        var problem: enum { missing, unnecessary, duplicate } = .missing;
+        if (keys.items.len == 0 and !hook.is_effect) {
+            problem = .unnecessary;
+            var declared_keys = declared.keyIterator();
+            while (declared_keys.next()) |key| {
+                if (hasParentKey(declared, key.*) or !usedSatisfiesDeclared(used, key.*)) {
+                    try keys.append(allocator, key.*);
+                }
+            }
+        }
+        if (keys.items.len == 0) {
+            if (duplicates.len == 0) return;
+            problem = .duplicate;
+            try keys.appendSlice(allocator, duplicates);
+        }
+
+        std.mem.sort([]const u8, keys.items, {}, dependencyLessThan);
+        var names: std.ArrayList(u8) = .empty;
+        for (keys.items, 0..) |key, i| {
+            if (i > 0) {
+                try names.appendSlice(allocator, if (i + 1 < keys.items.len) ", " else if (i == 1) " and " else ", and ");
+            }
+            try names.append(allocator, '\'');
+            try names.appendSlice(allocator, key);
+            try names.append(allocator, '\'');
+        }
+        const singular = keys.items.len == 1;
+        const description: []const u8, const verb: []const u8 = switch (problem) {
+            .missing => .{ if (singular) "a missing dependency" else "missing dependencies", "include" },
+            .unnecessary => .{ if (singular) "an unnecessary dependency" else "unnecessary dependencies", "exclude" },
+            .duplicate => .{ if (singular) "a duplicate dependency" else "duplicate dependencies", "omit" },
+        };
+        try self.reportFmt(
+            tree,
+            deps,
+            "React Hook {s} has {s}: {s}. Either {s} {s} or remove the dependency array.",
+            .{ hook.source, description, names.items, verb, if (singular) "it" else "them" },
+        );
+    }
+
     fn isUnstableDependency(self: *Visitor, tree: *const ast.Tree, index: ast.NodeIndex) bool {
         if (tree.data(unwrapTransparent(tree, index)) != .identifier_reference) return false;
         const root = dependencyRootReference(tree, index) orelse return false;
@@ -410,6 +477,7 @@ const DependencyVisitor = struct {
     allocator: Allocator,
     callback_span: ast.Span,
     used: *std.StringHashMap(ast.NodeIndex),
+    stable_dependencies: ?*const std.StringHashMap(ast.NodeIndex),
     symbol_table: traverser.semantic.SymbolTable,
     reference_lookup: *const ReferenceLookup,
     stable_symbols: *const SymbolSet,
@@ -424,12 +492,22 @@ const DependencyVisitor = struct {
         if (span.start < self.callback_span.start or span.end > self.callback_span.end) return .proceed;
 
         const symbol_id = self.reference_lookup.get(index) orelse return .proceed;
-        if (symbol_id == .none or self.stable_symbols.contains(symbol_id)) return .proceed;
+        if (symbol_id == .none) return .proceed;
+        const stable = self.stable_symbols.contains(symbol_id);
+        if (stable) {
+            // A stable local used by a callback may be included explicitly,
+            // but must never become a missing dependency.
+            if (self.stable_dependencies == null) return .proceed;
+            const symbol = self.symbol_table.getSymbol(symbol_id);
+            if (symbol.flags.import or symbol.flags.type_import or symbol.scope == .root or
+                self.symbol_table.model.scopes.get(symbol.scope).kind == .module) return .proceed;
+        }
         if (self.symbolDeclaredInsideCallback(ctx.tree, symbol_id)) return .proceed;
 
         if (!isTopDependencyReference(ctx.tree, index, ctx)) return .proceed;
 
         const key = try dependencyKey(self.allocator, ctx.tree, topDependencyNode(ctx.tree, index, ctx)) orelse ctx.tree.string(identifier.name);
+        if (stable and !declaredSatisfies(self.stable_dependencies.?, key)) return .proceed;
         if (!self.used.contains(key)) try self.used.put(key, index);
         return .proceed;
     }
@@ -544,6 +622,17 @@ fn dependencyKey(allocator: Allocator, tree: *const ast.Tree, index: ast.NodeInd
         .chain_expression => |chain| try dependencyKey(allocator, tree, chain.expression),
         else => null,
     };
+}
+
+fn dependencyLessThan(_: void, left: []const u8, right: []const u8) bool {
+    return std.mem.order(u8, left, right) == .lt;
+}
+
+fn hasParentKey(keys: *const std.StringHashMap(ast.NodeIndex), key: []const u8) bool {
+    for (key, 0..) |char, i| {
+        if (char == '.' and keys.contains(key[0..i])) return true;
+    }
+    return false;
 }
 
 fn declaredSatisfies(declared: *const std.StringHashMap(ast.NodeIndex), used_key: []const u8) bool {

@@ -127,3 +127,42 @@ test "can disable @alipay/ant/exhaustive-deps" {
 
     try std.testing.expect(!helpers.hasRule(result, lint.rules.alipay_ant_exhaustive_deps.id));
 }
+
+test "Ant groups dependency names at the dependency list in priority order" {
+    const cases = [_]struct { source: []const u8, span: []const u8, message: []const u8 }{
+        .{ .source = "function App({a,b}) { return useMemo(() => a, [a,b]); }", .span = "[a,b]", .message = "an unnecessary dependency: 'b'. Either exclude it" },
+        .{ .source = "function App({a,b,c}) { useCallback(() => a, [c,b,a,a]); }", .span = "[c,b,a,a]", .message = "unnecessary dependencies: 'b' and 'c'. Either exclude them" },
+        .{ .source = "function App({a,b,c}) { useEffect(() => [c,a,b], []); }", .span = "[]", .message = "missing dependencies: 'a', 'b', and 'c'. Either include them" },
+        .{ .source = "function App({a,b,c}) { useMemo(() => [b,a], [c,c]); }", .span = "[c,c]", .message = "missing dependencies: 'a' and 'b'" },
+        .{ .source = "function App({a,b}) { useEffect(() => [b,a], [b,b,a,a,a]); }", .span = "[b,b,a,a,a]", .message = "duplicate dependencies: 'a' and 'b'. Either omit them" },
+        .{ .source = "function App({x}) { useMemo(() => x.id, [x, x.id]); }", .span = "[x, x.id]", .message = "an unnecessary dependency: 'x.id'" },
+        .{ .source = "function App({x}) { useMemo(() => [x.id,x], []); }", .span = "[]", .message = "a missing dependency: 'x'" },
+        .{ .source = "function App({a}) { useCallback(wrap(() => a), [a]); }", .span = "useCallback", .message = "whose dependencies are unknown" },
+    };
+    for (cases) |case| {
+        var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.tsx", optionsOnly());
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(1, result.diagnostics.len);
+        const diagnostic = result.diagnostics[0];
+        try std.testing.expectEqualStrings(case.span, case.source[diagnostic.span.start..diagnostic.span.end]);
+        try std.testing.expect(std.mem.indexOf(u8, diagnostic.message, case.message) != null);
+    }
+}
+
+test "Ant allows extra effect triggers, stable locals and covering object dependencies" {
+    const source =
+        \\function App({x, extra}) {
+        \\  const ref = useRef();
+        \\  const [v, setValue] = useState(0);
+        \\  useEffect(() => console.log(x), [x, extra]);
+        \\  useLayoutEffect(() => console.log(x), [x, extra]);
+        \\  useCallback(() => setValue(x), [x, setValue]);
+        \\  useCallback(() => setValue(x), [x]);
+        \\  useMemo(() => ref.current, [ref]);
+        \\  useMemo(() => x.id, [x]);
+        \\}
+    ;
+    var result = try lint.lintSource(std.testing.allocator, source, "fixture.tsx", optionsOnly());
+    defer result.deinit(std.testing.allocator);
+    try std.testing.expectEqual(0, result.diagnostics.len);
+}
