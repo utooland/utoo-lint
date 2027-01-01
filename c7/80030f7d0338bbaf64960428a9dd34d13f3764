@@ -1,0 +1,34 @@
+.github/workflows/deploy-playground.yml
+  s_1cb6eb52ee0895::t_6716ae3cf5c759 9,59,71
+.github/workflows/benchmark.yml
+  s_1cb6eb52ee0895::t_0ffc5bff44b45a 8,22,50,53
+.github/actions/setup-zig/action.yml
+  s_1cb6eb52ee0895::t_841b6d8abade07 1-31
+.github/workflows/release.yml
+  s_1cb6eb52ee0895::t_0e0a099706d4d6 65,116,128,214
+.github/workflows/ci.yml
+  s_1cb6eb52ee0895::t_e185079b02c6f8 27,39,80,95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "c780030f7d0338bbaf64960428a9dd34d13f3764",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0e0a099706d4d6": 4,
+    "t_0ffc5bff44b45a": 4,
+    "t_6716ae3cf5c759": 4,
+    "t_841b6d8abade07": 4,
+    "t_e185079b02c6f8": 4
+  }
+}
