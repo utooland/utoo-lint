@@ -1,0 +1,27 @@
+src/rules/import_export.zig
+  s_1cb6eb52ee0895::t_6a17c593385728 88-90,156,160-166
+  s_1cb6eb52ee0895::t_d1dba72cbc78f7 167-168
+src/rules/react_prop_types.zig
+  s_1cb6eb52ee0895::t_00b2267db3b273 268-274,296,312,315,333-334,336-342,345,351-357,369,372,377,383-389,879
+tests/rules/react_prop_types.zig
+  s_1cb6eb52ee0895::t_2057aa55dcd39f 210-211,221-223,231-244
+  s_1cb6eb52ee0895::t_ff0ebbfb4a65cf 245-247
+tests/rules/import_export.zig
+  s_1cb6eb52ee0895::t_6a17c593385728 33-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "b7a8c0d1e22b523560fb4e413153ccdd1df20394",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+tests/wasm.mjs
+  s_1cb6eb52ee0895::t_41e4dd74a40d3e 88-89,94
+  s_1cb6eb52ee0895::t_5069122b738177 87,90-93,95-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "d5bde3e78914696d97e2cb3c98163a59824a35d3",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_00b2267db3b273": 1,
+    "t_047e65cb2662a9": 1,
+    "t_05a9f13204c6f6": 1,
+    "t_0c8bbc39184868": 1,
+    "t_2057aa55dcd39f": 1,
+    "t_34f89ffc81ac41": 1,
+    "t_387c79d9029752": 1,
+    "t_41e4dd74a40d3e": 1,
+    "t_5069122b738177": 1,
+    "t_6a17c593385728": 1,
+    "t_814baf50c5fc28": 1,
+    "t_85eecd1615b9da": 1,
+    "t_90923012665083": 1,
+    "t_ed251136017faf": 1
+  }
+}

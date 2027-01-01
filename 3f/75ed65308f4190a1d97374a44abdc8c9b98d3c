@@ -1,0 +1,27 @@
+src/rules/no_useless_escape.zig
+  s_1cb6eb52ee0895::t_047e65cb2662a9 19,21-23
+src/rules/typescript_eslint_consistent_type_assertions.zig
+  s_1cb6eb52ee0895::t_047e65cb2662a9 28,63,94,100-105
+tests/rules/typescript_eslint_consistent_type_assertions.zig
+  s_1cb6eb52ee0895::t_047e65cb2662a9 43-70
+tests/rules/no_useless_escape.zig
+  s_1cb6eb52ee0895::t_047e65cb2662a9 24-39
+src/rules/root.zig
+  s_1cb6eb52ee0895::t_047e65cb2662a9 3348
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "3f75ed65308f4190a1d97374a44abdc8c9b98d3c",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  }
+}

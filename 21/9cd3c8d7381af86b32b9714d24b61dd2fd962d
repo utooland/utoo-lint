@@ -1,0 +1,24 @@
+src/rules/no_param_reassign.zig
+  s_1cb6eb52ee0895::t_e32757b51bb002 305-306,316,323-324,333,442-451,461-464
+tests/rules/no_param_reassign.zig
+  s_1cb6eb52ee0895::t_e32757b51bb002 116-145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "219cd3c8d7381af86b32b9714d24b61dd2fd962d",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_e32757b51bb002": 3
+  }
+}

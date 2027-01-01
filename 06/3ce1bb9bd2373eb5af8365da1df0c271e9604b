@@ -1,0 +1,42 @@
+npm/utoo-lint/lib/estree-parser.cjs
+  s_1cb6eb52ee0895::t_b4c1be3828caf5 17-21
+src/rules/no_unused_private_class_members.zig
+  s_1cb6eb52ee0895::t_b4c1be3828caf5 87,109-111,136-140,175
+CONTRIBUTING.md
+  s_1cb6eb52ee0895::t_1879972dcf1b2e 42
+apps/playground/README.md
+  s_1cb6eb52ee0895::t_3ae8e3b676ddbd 6
+apps/playground/package.json
+  s_1cb6eb52ee0895::t_54c736f140f623 19,25
+npm/utoo-lint/package.json
+  s_1cb6eb52ee0895::t_df686223f775ab 95
+npm/utoo-lint/test/estree-parser.test.mjs
+  s_1cb6eb52ee0895::t_22034fec025683 87-113
+pnpm-lock.yaml
+  s_1cb6eb52ee0895::t_01f983c425e2eb 56-57,69-70,142-143,2866-2867,2871-2872,2876-2877,2881-2882,2886-2887,2889-2890,2894-2895,7525-7526,7529,10105,10108,10111,10114,10117,10119,10122,15769,15771-15777
+tests/rules/no_unused_private_class_members.zig
+  s_1cb6eb52ee0895::t_4d70e7120cb677 50-71
+tests/semantic_modes.zig
+  s_1cb6eb52ee0895::t_bfa37513067887 14-16
+vendor/yuku
+  s_1cb6eb52ee0895::t_179fa95b9d92fd 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "063ce1bb9bd2373eb5af8365da1df0c271e9604b",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_b4c1be3828caf5": 1
+  }
+}

@@ -1,0 +1,47 @@
+npm/utoo-lint/index.js
+  s_1cb6eb52ee0895::t_ed251136017faf 1685,1733,2470,2476,2524,2536,2577,2591
+  s_1cb6eb52ee0895::t_387c79d9029752 21,1291-1302,1306-1307,1337,1352,2477,2503,2579,4597-4601
+npm/utoo-lint/index.cjs
+  s_1cb6eb52ee0895::t_ed251136017faf 3528,3576,4313,4319,4367,4379,4420,4434
+  s_1cb6eb52ee0895::t_05a9f13204c6f6 20,3134-3145,3149-3150,3180,3195,4320,4346,4422,4594-4598
+npm/utoo-lint/test/estree-parser.test.mjs
+  s_1cb6eb52ee0895::t_34f89ffc81ac41 7,88-113
+  s_1cb6eb52ee0895::t_0c8bbc39184868 143-151
+  s_1cb6eb52ee0895::t_9c21fb49e5df93 114-115,152-153
+tests/suppressions.zig
+  s_1cb6eb52ee0895::t_85eecd1615b9da 303-324
+benchmarks/scripts/run-focused.mjs
+  s_1cb6eb52ee0895::t_814baf50c5fc28 18,29,34-35,48-49,51,53,110-119,147
+npm/utoo-lint/test/source-code-tokens.test.mjs
+  s_1cb6eb52ee0895::t_0c8bbc39184868 149-150,158-161,167-168
+  s_1cb6eb52ee0895::t_8cf30ab1b8e038 169
+npm/utoo-lint/lib/estree-parser.cjs
+  s_1cb6eb52ee0895::t_ed251136017faf 16,580-581
+benchmarks/README.md
+  s_1cb6eb52ee0895::t_814baf50c5fc28 217-220
+npm/utoo-lint/lib/source-locations.cjs
+  s_1cb6eb52ee0895::t_90923012665083 41-70
+  s_1cb6eb52ee0895::t_ed251136017faf 1-40
+src/suppressions.zig
+  s_1cb6eb52ee0895::t_85eecd1615b9da 327,335,585-590,593-597,599
+npm/utoo-lint/test/diagnostic-positions.test.mjs
+  s_1cb6eb52ee0895::t_5069122b738177 103-123
+benchmarks/scripts/focused-js-worker.cjs
+  s_1cb6eb52ee0895::t_814baf50c5fc28 16-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "af183469490ae89f223bd271feff1e5a119344eb",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  }
+}
