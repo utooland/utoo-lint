@@ -1,0 +1,22 @@
+tests/rules/prefer_destructuring.zig
+  s_1cb6eb52ee0895::t_0506b249b3f689 58-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "16f61393a35d47a8991a2f7ae7284437df0c1faa",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0506b249b3f689": 4
+  }
+}
