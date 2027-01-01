@@ -139,3 +139,65 @@ test "can disable @typescript-eslint/array-type" {
 
     try std.testing.expect(!helpers.hasRule(result, lint.rules.typescript_eslint_array_type.id));
 }
+
+test "array-type fixes shorthand and generic arrays with stable precedence" {
+    const Style = @TypeOf((lint.Options{}).typescript_eslint_array_type_style);
+    const cases = [_]struct { source: []const u8, output: []const u8, style: Style = .array_simple }{
+        .{ .source = "type T = [number, number][];", .output = "type T = Array<[number, number]>;" },
+        .{ .source = "type T = readonly (A | B)[];", .output = "type T = ReadonlyArray<A | B>;" },
+        .{ .source = "type T = Array<string>;", .output = "type T = string[];" },
+        .{ .source = "type T = Array<string>[];", .output = "type T = string[][];" },
+        .{ .source = "type T = Array<() => void>;", .output = "type T = (() => void)[];", .style = .array },
+        .{ .source = "type T = Array<keyof U>;", .output = "type T = (keyof U)[];", .style = .array },
+        .{ .source = "type T = Array<X extends Y ? A : B>;", .output = "type T = (X extends Y ? A : B)[];", .style = .array },
+        .{ .source = "type T = ReadonlyArray<A | B>[];", .output = "type T = (readonly (A | B)[])[];", .style = .array },
+        .{ .source = "type T = ReadonlyArray<U>[number];", .output = "type T = (readonly U[])[number];" },
+        .{ .source = "type T = readonly string[][];", .output = "type T = ReadonlyArray<Array<string>>;", .style = .generic },
+        .{ .source = "type T = keyof(A | B)[];", .output = "type T = keyof Array<A | B>;" },
+        .{ .source = "type T = [A, /* keep */ B][];", .output = "type T = Array<[A, /* keep */ B]>;" },
+    };
+    for (cases) |case| {
+        var options = lint.Options.allDisabled();
+        options.typescript_eslint_array_type = true;
+        options.typescript_eslint_array_type_style = case.style;
+        var result = try lint.lintSourceAndFix(std.testing.allocator, case.source, "fixture.ts", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqualStrings(case.output, result.output);
+        try std.testing.expectEqual(0, result.result.diagnostics.len);
+        var second = try lint.lintSourceAndFix(std.testing.allocator, result.output, "fixture.ts", options);
+        defer second.deinit(std.testing.allocator);
+        try std.testing.expect(!second.fixed);
+    }
+}
+
+test "array-type keeps wrapper comments and local type bindings intact" {
+    const cases = [_][]const u8{
+        "type T = Array</* keep */ string>;",
+        "type T = Array<string /* keep */>;",
+        "type T = (/* keep */ A | B)[];",
+        "type T = readonly /* keep */ [A, B][];",
+        "type Array<X> = X; type T = Array<string>;",
+        "type T<Array> = [A, B][];",
+        "import type { ReadonlyArray } from './lib'; type T = readonly [A, B][];",
+    };
+    for (cases) |source| {
+        var options = lint.Options.allDisabled();
+        options.typescript_eslint_array_type = true;
+        var result = try lint.lintSourceAndFix(std.testing.allocator, source, "fixture.ts", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqualStrings(source, result.output);
+        try std.testing.expectEqual(1, helpers.countRule(result.result, lint.rules.typescript_eslint_array_type.id));
+    }
+}
+
+test "array-type respects the readonly option independently of default" {
+    var config = try std.json.parseFromSlice(std.json.Value, std.testing.allocator,
+        \\["error", {"default":"generic", "readonly":"array"}]
+    , .{});
+    defer config.deinit();
+    var options = lint.Options.allDisabled();
+    try options.setByRuleConfigValue("@typescript-eslint/array-type", config.value);
+    var result = try lint.lintSourceAndFix(std.testing.allocator, "type T = [string[], ReadonlyArray<A & B>];", "fixture.ts", options);
+    defer result.deinit(std.testing.allocator);
+    try std.testing.expectEqualStrings("type T = [Array<string>, readonly (A & B)[]];", result.output);
+}

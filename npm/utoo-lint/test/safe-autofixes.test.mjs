@@ -14,6 +14,7 @@ const binary = existsSync(builtBinary) ? builtBinary : esm.resolveBinary();
 for (const [filePath, source, output] of [
   ["example.tsx", 'export const x = <a href="https://x" target="_blank" />;', 'export const x = <a href="https://x" target="_blank" rel="noreferrer" />;'],
   ["boxed.ts", "export type A = String;", "export type A = string;"],
+  ["points.ts", "export type Points = [number, number][];", "export type Points = Array<[number, number]>;"],
   ["interface.ts", "interface A { a: number; } export interface B extends A {}", "interface A { a: number; } export type B = A"],
 ]) {
   test(`lintText applies and clears safe autofixes for ${filePath}`, async (t) => {
@@ -24,6 +25,7 @@ for (const [filePath, source, output] of [
         cwd, binary, overrideConfigFile: true, fix: true,
         overrideConfig: [{ files: ["**/*.{ts,tsx}"], rules: {
           "react/jsx-no-target-blank": "error",
+          "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
           "@typescript-eslint/ban-types": "error",
           "@typescript-eslint/no-empty-interface": "error",
         } }],
