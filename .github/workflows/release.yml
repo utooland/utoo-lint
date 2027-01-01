@@ -65,8 +65,14 @@ jobs:
         uses: ./.github/actions/setup-zig
 
       - name: Build
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
         run: |
-          zig build -Dtarget=${{ matrix.target }} -Doptimize=fast -j1 --prefix zig-out/${{ matrix.asset }}
+          version_args=()
+          if [[ -n "$RELEASE_TAG" ]]; then
+            version_args+=("-Dversion=${RELEASE_TAG#v}")
+          fi
+          zig build -Dtarget=${{ matrix.target }} -Doptimize=fast -j1 --prefix zig-out/${{ matrix.asset }} "${version_args[@]}"
           mkdir -p dist/${{ matrix.asset }}
           cp zig-out/${{ matrix.asset }}/bin/${{ matrix.binary }} dist/${{ matrix.asset }}/${{ matrix.binary }}
 

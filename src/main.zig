@@ -103,7 +103,11 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
     const args = try init.minimal.args.toSlice(init.arena.allocator());
 
-    if (hasHelpArg(args[1..])) {
+    if (hasInfoArg(args[1..], "--version", "-v")) {
+        try std.Io.File.stdout().writeStreamingAll(io, "v" ++ @import("cli_options").version ++ "\n");
+        return;
+    }
+    if (hasInfoArg(args[1..], "--help", "-h")) {
         printHelp();
         return;
     }
@@ -1417,9 +1421,10 @@ fn hasRuleOverrideArg(args: []const []const u8) bool {
     return false;
 }
 
-fn hasHelpArg(args: []const []const u8) bool {
+fn hasInfoArg(args: []const []const u8, long: []const u8, short: []const u8) bool {
     for (args) |arg| {
-        if (std.mem.eql(u8, arg, "--help") or std.mem.eql(u8, arg, "-h")) return true;
+        if (std.mem.eql(u8, arg, "--")) break;
+        if (std.mem.eql(u8, arg, long) or std.mem.eql(u8, arg, short)) return true;
     }
     return false;
 }
@@ -2867,6 +2872,8 @@ fn printHelp() void {
         \\  utoo-lint [options] [file-or-directory ...]
         \\
         \\Options:
+        \\  --version, -v            Print the native CLI version
+        \\  --help, -h               Show this help
         \\  --config=PATH            Read configuration from PATH
         \\  --no-config              Do not read utlint.config.json (or legacy config names)
         \\  --format=text|json       Select diagnostic output format

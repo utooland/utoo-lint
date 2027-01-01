@@ -66,8 +66,14 @@ Build the CLI:
 
 ```bash
 zig build -Doptimize=fast
+./zig-out/bin/utoo-lint --version
 ./zig-out/bin/utoo-lint src test
 ```
+
+Local builds read the CLI version from `build.zig.zon`. The release workflow
+passes the version from the release tag to Zig. To test a prerelease locally,
+run `zig build -Dversion=1.2.3-rc.1` and check that `utoo-lint -v` prints
+`v1.2.3-rc.1`.
 
 Run the CLI against the fixture:
 
