@@ -40,10 +40,14 @@ jobs:
         with:
           version: 0.17.0
 
+      # The native suites use the same OS, architecture and Zig toolchain.
+      # Keep the package build and all Node-facing checks in every matrix job.
       - name: Check Zig formatting
+        if: strategy.job-index == 0
         run: zig fmt --check build.zig src tests
 
-      - name: Test
+      - name: Test native rules and snapshots
+        if: strategy.job-index == 0
         run: zig build test -Doptimize=fast -j1
 
       - name: Build
