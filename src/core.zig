@@ -3419,6 +3419,9 @@ pub const Options = struct {
     typescript_eslint_prefer_as_const: bool = true,
     typescript_eslint_prefer_namespace_keyword: bool = true,
     typescript_eslint_restrict_plus_operands: bool = true,
+    typescript_eslint_restrict_plus_operands_allow_boolean: bool = false,
+    typescript_eslint_restrict_plus_operands_allow_nullish: bool = false,
+    typescript_eslint_restrict_plus_operands_allow_regexp: bool = false,
     typescript_eslint_restrict_plus_operands_allow_number_and_string: bool = false,
     typescript_eslint_restrict_plus_operands_allow_any: bool = true,
     typescript_eslint_restrict_plus_operands_skip_compound_assignments: bool = false,
@@ -4327,6 +4330,9 @@ pub const Options = struct {
             self.typescript_eslint_typedef_variable_declaration_ignore_function = try typescriptEslintTypedefBoolOptionFromConfig(value, "variableDeclarationIgnoreFunction", false);
         }
         if (std.mem.eql(u8, cli_name, "@typescript-eslint/restrict-plus-operands")) {
+            self.typescript_eslint_restrict_plus_operands_allow_boolean = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "allowBoolean", false);
+            self.typescript_eslint_restrict_plus_operands_allow_nullish = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "allowNullish", false);
+            self.typescript_eslint_restrict_plus_operands_allow_regexp = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "allowRegExp", false);
             self.typescript_eslint_restrict_plus_operands_allow_number_and_string = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "allowNumberAndString", false);
             self.typescript_eslint_restrict_plus_operands_allow_any = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "allowAny", true);
             self.typescript_eslint_restrict_plus_operands_skip_compound_assignments = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "skipCompoundAssignments", false);

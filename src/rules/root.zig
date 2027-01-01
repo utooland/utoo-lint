@@ -838,6 +838,9 @@ pub fn runSemanticWithIoWithOptionsPtr(
 
     if (options.typescript_eslint_restrict_plus_operands) {
         try typescript_eslint_restrict_plus_operands.runWithIo(allocator, io, diagnostics, tree, file_path, semantic_result.symbol_table, .{
+            .allow_boolean = options.typescript_eslint_restrict_plus_operands_allow_boolean,
+            .allow_nullish = options.typescript_eslint_restrict_plus_operands_allow_nullish,
+            .allow_regexp = options.typescript_eslint_restrict_plus_operands_allow_regexp,
             .allow_number_and_string = options.typescript_eslint_restrict_plus_operands_allow_number_and_string,
             .allow_any = options.typescript_eslint_restrict_plus_operands_allow_any,
             .skip_compound_assignments = options.typescript_eslint_restrict_plus_operands_skip_compound_assignments,
@@ -887,6 +890,9 @@ fn runSemanticBeforeIo(
 
     if (!skip_restrict_plus_operands and options.typescript_eslint_restrict_plus_operands) {
         try typescript_eslint_restrict_plus_operands.run(allocator, diagnostics, tree, semantic_result.symbol_table, .{
+            .allow_boolean = options.typescript_eslint_restrict_plus_operands_allow_boolean,
+            .allow_nullish = options.typescript_eslint_restrict_plus_operands_allow_nullish,
+            .allow_regexp = options.typescript_eslint_restrict_plus_operands_allow_regexp,
             .allow_number_and_string = options.typescript_eslint_restrict_plus_operands_allow_number_and_string,
             .allow_any = options.typescript_eslint_restrict_plus_operands_allow_any,
             .skip_compound_assignments = options.typescript_eslint_restrict_plus_operands_skip_compound_assignments,
