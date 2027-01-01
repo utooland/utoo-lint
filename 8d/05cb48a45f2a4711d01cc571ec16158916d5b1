@@ -1,0 +1,24 @@
+benchmarks/package.json
+  s_1cb6eb52ee0895::t_c5dd189ceb6767 18
+pnpm-lock.yaml
+  s_1cb6eb52ee0895::t_9e71c347143cb2 81-82,467-468,470-471,3053-3054,4234-4235,7800,7802,7810,7812,10255,10257,11793
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "8d05cb48a45f2a4711d01cc571ec16158916d5b1",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_c5dd189ceb6767": 4
+  }
+}
