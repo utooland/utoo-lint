@@ -181,3 +181,35 @@ fn hasMessage(result: lint.Result, expected: []const u8) bool {
     }
     return false;
 }
+
+test "react/display-name recognizes named render functions through wrappers and TS casts" {
+    const cases = [_][]const u8{
+        "export default forwardRef(function Input(p, ref) { return <input ref={ref}/>; });",
+        "export default React.memo(function View() { return <div/>; });",
+        "export default React.memo(forwardRef(function View() { return null; }) as any);",
+        "const View = () => <div/>; export default memo(forwardRef(View as any)) as React.FC;",
+        "const View = memo(() => <div/>) as React.FC;",
+    };
+    for (cases) |source| {
+        var result = try lint.lintSource(std.testing.allocator, source, "fixture.tsx", baseOptions());
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(0, helpers.countRule(result, lint.rules.react_display_name.id));
+    }
+}
+
+test "react/display-name reports an anonymous wrapped render once and honors ignoreTranspilerName" {
+    const cases = [_]struct { source: []const u8, ignore_name: bool = false, count: usize = 1 }{
+        .{ .source = "export default React.memo(() => <div/>);" },
+        .{ .source = "export default forwardRef(function (p, ref) { return <input/>; });" },
+        .{ .source = "export default memo(forwardRef((p, ref) => <input/>) as any);" },
+        .{ .source = "export default forwardRef(function View() { return <div/>; });", .ignore_name = true },
+        .{ .source = "const View = memo(forwardRef(function Input() { return null; })); View.displayName = 'View';", .ignore_name = true, .count = 0 },
+    };
+    for (cases) |case| {
+        var options = baseOptions();
+        options.react_display_name_ignore_transpiler_name = case.ignore_name;
+        var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.tsx", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(case.count, helpers.countRule(result, lint.rules.react_display_name.id));
+    }
+}
