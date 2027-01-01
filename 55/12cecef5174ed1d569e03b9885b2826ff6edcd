@@ -1,0 +1,26 @@
+CONTRIBUTING.md
+  s_1cb6eb52ee0895::t_2beb963b926a5e 217-222
+.github/workflows/release.yml
+  s_1cb6eb52ee0895::t_358528423d8783 86-92
+  s_1cb6eb52ee0895::t_2beb963b926a5e 75-85,93-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "5512cecef5174ed1d569e03b9885b2826ff6edcd",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_2beb963b926a5e": 4,
+    "t_358528423d8783": 4
+  }
+}
