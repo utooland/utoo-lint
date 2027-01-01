@@ -72,6 +72,27 @@ jobs:
           mkdir -p dist/${{ matrix.asset }}
           cp zig-out/${{ matrix.asset }}/bin/${{ matrix.binary }} dist/${{ matrix.asset }}/${{ matrix.binary }}
 
+      - name: Separate Linux debug information
+        if: startsWith(matrix.asset, 'utoo-lint-linux-')
+        run: |
+          if ! command -v llvm-objcopy >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends llvm
+          fi
+          binary="dist/${{ matrix.asset }}/utoo-lint"
+          llvm-objcopy --only-keep-debug "$binary" "$binary.debug"
+          llvm-objcopy --strip-debug --add-gnu-debuglink="$binary.debug" "$binary"
+          test -x "$binary"
+          original="zig-out/${{ matrix.asset }}/bin/utoo-lint"
+          test "$(wc -c < "$binary")" -lt "$(wc -c < "$original")"
+          if [ "${{ matrix.target }}" = "x86_64-linux-gnu" ]; then
+            "$original" --no-config --format=json test/fixtures/bad.ts > dist/before.json
+            "$binary" --no-config --format=json test/fixtures/bad.ts > dist/after.json
+            cmp dist/before.json dist/after.json
+          fi
+          gzip -9nc "$binary.debug" > "dist/${{ matrix.asset }}.debug.gz"
+          shasum -a 256 "dist/${{ matrix.asset }}.debug.gz" > "dist/${{ matrix.asset }}.debug.gz.sha256"
+
       - name: Package archive
         run: |
           if [ "${{ matrix.archive }}" = "zip" ]; then
