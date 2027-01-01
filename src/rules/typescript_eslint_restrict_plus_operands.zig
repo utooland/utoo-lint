@@ -10,6 +10,9 @@ const Allocator = std.mem.Allocator;
 pub const id = "@typescript-eslint/restrict-plus-operands";
 
 pub const Options = struct {
+    allow_boolean: bool = false,
+    allow_nullish: bool = false,
+    allow_regexp: bool = false,
     allow_number_and_string: bool = false,
     allow_any: bool = true,
     skip_compound_assignments: bool = false,
@@ -20,6 +23,9 @@ const ValueType = enum {
     number,
     bigint,
     boolean,
+    null_value,
+    undefined_value,
+    regexp,
     unknown,
     any,
     invalid,
@@ -31,6 +37,9 @@ const ValueType = enum {
             .number => "number",
             .bigint => "bigint",
             .boolean => "boolean",
+            .null_value => "null",
+            .undefined_value => "undefined",
+            .regexp => "RegExp",
             .unknown => "unknown",
             .any => "any",
             .invalid => "invalid",
@@ -137,9 +146,8 @@ fn checkOperands(allocator: Allocator, diagnostics: *core.DiagnosticList, tree: 
     }
 
     var invalid = false;
-    for ([_]ValueType{ left, right }, [_]ast.NodeIndex{ left_node, right_node }) |operand, node| {
-        if (isAllowedOperand(operand) or operand == .unknown_expression or
-            (operand == .any and options.allow_any)) continue;
+    for ([_]ValueType{ left, right }, [_]ValueType{ right, left }, [_]ast.NodeIndex{ left_node, right_node }) |operand, other, node| {
+        if (isAllowedOperand(operand, other, options)) continue;
         invalid = true;
         var target = node;
         while (tree.data(target) == .parenthesized_expression) {
@@ -155,7 +163,7 @@ fn checkOperands(allocator: Allocator, diagnostics: *core.DiagnosticList, tree: 
             .{operand.text()},
         );
     }
-    if (invalid or left == .any or right == .any) return;
+    if (invalid or !isPrimitiveOperand(left) or !isPrimitiveOperand(right)) return;
 
     if ((left == .bigint and right == .number) or (left == .number and right == .bigint)) {
         try core.addDiagnosticFmt(allocator, diagnostics, .warning, id, tree.span(index), "Numeric '+' operations must either be both bigints or both numbers. Got `{s}` + `{s}`.", .{ left.text(), right.text() });
@@ -186,8 +194,24 @@ fn isAllowedPair(left: ValueType, right: ValueType, options: Options) bool {
     return false;
 }
 
-fn isAllowedOperand(value_type: ValueType) bool {
+fn isPrimitiveOperand(value_type: ValueType) bool {
     return value_type == .number or value_type == .string or value_type == .bigint;
+}
+
+fn isAllowedOperand(operand: ValueType, other: ValueType, options: Options) bool {
+    return switch (operand) {
+        .any => options.allow_any,
+        .boolean => options.allow_boolean,
+        .null_value, .undefined_value => options.allow_nullish,
+        .regexp => options.allow_regexp and other != .number,
+        .unknown_expression => true,
+        else => isPrimitiveOperand(operand),
+    };
+}
+
+fn isGlobalName(tree: *const ast.Tree, symbols: Types, index: ast.NodeIndex, name: []const u8) bool {
+    if (index == .null or tree.data(index) != .identifier_reference) return false;
+    return std.mem.eql(u8, tree.string(tree.data(index).identifier_reference.name), name) and symbols.symbolOf(index) == null;
 }
 
 fn inferExpressionType(tree: *const ast.Tree, symbols: Types, index: ast.NodeIndex) ValueType {
@@ -205,7 +229,11 @@ fn inferExpressionTypeAtDepth(tree: *const ast.Tree, symbols: Types, index: ast.
         .string_literal, .template_literal => .string,
         .bigint_literal => .bigint,
         .boolean_literal => .boolean,
-        .null_literal, .array_expression, .object_expression => .invalid,
+        .null_literal => .null_value,
+        .regexp_literal => .regexp,
+        .unary_expression => |unary| if (unary.operator == .void) .undefined_value else .unknown_expression,
+        .new_expression => |expr| if (isGlobalName(tree, symbols, expr.callee, "RegExp")) .regexp else .unknown_expression,
+        .array_expression, .object_expression => .invalid,
         .identifier_reference => narrowedReferenceType(tree, symbols, index, depth + 1),
         .parenthesized_expression => |parenthesized| inferExpressionTypeAtDepth(tree, symbols, parenthesized.expression, depth + 1),
         .ts_as_expression => |expression| typeFromAnnotation(tree, symbols, expression.type_annotation, depth + 1) orelse .unknown_expression,
@@ -214,7 +242,7 @@ fn inferExpressionTypeAtDepth(tree: *const ast.Tree, symbols: Types, index: ast.
         .ts_non_null_expression => |expression| inferExpressionTypeAtDepth(tree, symbols, expression.expression, depth + 1),
         .chain_expression => |expression| inferExpressionTypeAtDepth(tree, symbols, expression.expression, depth + 1),
         .member_expression => |member| memberType(tree, symbols, member, depth + 1),
-        .call_expression => |call| callType(tree, symbols, call, depth + 1),
+        .call_expression => |call| if (isGlobalName(tree, symbols, call.callee, "RegExp")) .regexp else callType(tree, symbols, call, depth + 1),
         .binary_expression => |binary| if (binary.operator == .add) inferBinaryResultType(tree, symbols, binary, depth + 1) else .unknown_expression,
         else => .unknown_expression,
     };
@@ -249,6 +277,8 @@ fn typeFromAnnotation(tree: *const ast.Tree, symbols: Types, index: ast.NodeInde
         .ts_number_keyword => .number,
         .ts_bigint_keyword => .bigint,
         .ts_boolean_keyword => .boolean,
+        .ts_null_keyword => .null_value,
+        .ts_undefined_keyword => .undefined_value,
         .ts_unknown_keyword => .unknown,
         .ts_any_keyword => .any,
         .ts_literal_type => |literal| literalType(tree, literal.literal),
@@ -256,6 +286,7 @@ fn typeFromAnnotation(tree: *const ast.Tree, symbols: Types, index: ast.NodeInde
         .ts_type_alias_declaration => |alias| typeFromAnnotation(tree, symbols, alias.type_annotation, depth + 1),
         .ts_type_parameter => |parameter| typeFromAnnotation(tree, symbols, parameter.constraint, depth + 1),
         .ts_type_reference => |reference| blk: {
+            if (isGlobalName(tree, symbols, reference.type_name, "RegExp")) break :blk .regexp;
             const symbol = symbols.symbolOf(reference.type_name) orelse break :blk null;
             for (symbols.symbolDecls(symbol)) |declaration| {
                 const parent = symbols.parentOf(declaration) orelse continue;
@@ -273,12 +304,13 @@ fn literalType(tree: *const ast.Tree, index: ast.NodeIndex) ?ValueType {
         .string_literal, .template_literal => .string,
         .bigint_literal => .bigint,
         .boolean_literal => .boolean,
-        .null_literal => .invalid,
+        .null_literal => .null_value,
         else => null,
     };
 }
 
 fn referenceType(tree: *const ast.Tree, symbols: Types, index: ast.NodeIndex, depth: usize) ValueType {
+    if (isGlobalName(tree, symbols, index, "undefined")) return .undefined_value;
     if (symbols.imported(index)) |binding| {
         if (binding.value != .unknown) return importedValue(binding.value);
     }

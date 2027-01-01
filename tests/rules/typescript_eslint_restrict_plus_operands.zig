@@ -669,3 +669,64 @@ test "restrict-plus-operands keeps allowAny for a pair of any operands" {
     defer result.deinit(std.testing.allocator);
     try std.testing.expectEqual(0, result.diagnostics.len);
 }
+
+test "restrict-plus-operands honors boolean, nullish and regexp switches independently" {
+    const rule = lint.rules.typescript_eslint_restrict_plus_operands.id;
+    const cases = [_]struct { source: []const u8, option: []const u8 }{
+        .{ .source = "function f(x: boolean) { return x + 's'; }", .option = "allowBoolean" },
+        .{ .source = "const x = 's' + false;", .option = "allowBoolean" },
+        .{ .source = "function f(x: null) { return x + 's'; }", .option = "allowNullish" },
+        .{ .source = "function f(x: undefined) { return 's' + x; }", .option = "allowNullish" },
+        .{ .source = "const x = 's' + null;", .option = "allowNullish" },
+        .{ .source = "const x = undefined + 's';", .option = "allowNullish" },
+        .{ .source = "const x = 's' + void 0;", .option = "allowNullish" },
+        .{ .source = "const x = 's' + /abc/;", .option = "allowRegExp" },
+        .{ .source = "const x = new RegExp('abc') + 's';", .option = "allowRegExp" },
+        .{ .source = "const x = 's' + RegExp('abc');", .option = "allowRegExp" },
+        .{ .source = "function f(x: RegExp) { return x + 's'; }", .option = "allowRegExp" },
+    };
+    for ([_][]const u8{ "allowBoolean", "allowNullish", "allowRegExp" }) |option| {
+        var settings: [100]u8 = undefined;
+        var options = lint.Options.allDisabled();
+        const json = try std.fmt.bufPrint(&settings, "[\"warn\",{{\"{s}\":true}}]", .{option});
+        var config = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, json, .{});
+        defer config.deinit();
+        try options.setByRuleConfigValue(rule, config.value);
+        for (cases) |case| {
+            var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.ts", options);
+            defer result.deinit(std.testing.allocator);
+            const expected: usize = if (std.mem.eql(u8, option, case.option)) 0 else 1;
+            if (result.diagnostics.len != expected) std.debug.print("option {s}: {s}\n", .{ option, case.source });
+            try std.testing.expectEqual(expected, result.diagnostics.len);
+        }
+    }
+}
+
+test "restrict-plus-operands preserves numeric regexp checks and shadowed names" {
+    const rule = lint.rules.typescript_eslint_restrict_plus_operands.id;
+    var options = lint.Options.allDisabled();
+    var config = try std.json.parseFromSlice(std.json.Value, std.testing.allocator,
+        \\["warn",{"allowBoolean":true,"allowNullish":true,"allowRegExp":true}]
+    , .{});
+    defer config.deinit();
+    try options.setByRuleConfigValue(rule, config.value);
+    const cases = [_]struct { source: []const u8, span: []const u8 }{
+        .{ .source = "const x = 1 + /re/;", .span = "/re/" },
+        .{ .source = "const x = /re/ + 1;", .span = "/re/" },
+        .{ .source = "function f(x: unknown) { return true + x; }", .span = "x" },
+        .{ .source = "function f(undefined: number) { return 's' + undefined; }", .span = "'s' + undefined" },
+        .{ .source = "type RegExp = number; function f(x: RegExp) { return x + 's'; }", .span = "x + 's'" },
+        .{ .source = "function RegExp(): number { return 1; } const x = 's' + RegExp();", .span = "'s' + RegExp()" },
+    };
+    for (cases) |case| {
+        var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.ts", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(1, result.diagnostics.len);
+        const span = result.diagnostics[0].span;
+        try std.testing.expectEqualStrings(case.span, case.source[span.start..span.end]);
+    }
+    try options.setByRuleConfigValue(rule, .{ .string = "warn" });
+    try std.testing.expect(!options.typescript_eslint_restrict_plus_operands_allow_boolean);
+    try std.testing.expect(!options.typescript_eslint_restrict_plus_operands_allow_nullish);
+    try std.testing.expect(!options.typescript_eslint_restrict_plus_operands_allow_regexp);
+}

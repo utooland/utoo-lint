@@ -436,4 +436,4 @@
 | [`@typescript-eslint/no-wrapper-object-types`](https://typescript-eslint.io/rules/no-wrapper-object-types/) | 已实现 |
 | [`@typescript-eslint/prefer-as-const`](https://typescript-eslint.io/rules/prefer-as-const/) | 已实现 ；支持安全自动修复，保留注释 |
 | [`@typescript-eslint/prefer-namespace-keyword`](https://typescript-eslint.io/rules/prefer-namespace-keyword/) | 已实现 |
-| [`@typescript-eslint/restrict-plus-operands`](https://typescript-eslint.io/rules/restrict-plus-operands/) | 支持 `allowNumberAndString`、`allowAny`、`skipCompoundAssignments`，识别原始类型、局部函数返回类型、直接泛型参数推断和数组元素类型 |
+| [`@typescript-eslint/restrict-plus-operands`](https://typescript-eslint.io/rules/restrict-plus-operands/) | 支持 `allowNumberAndString`、`allowAny`、`allowBoolean`、`allowNullish`、`allowRegExp` 和 `skipCompoundAssignments`。可识别原始类型、局部函数签名、直接泛型参数和数组元素类型。依赖完整项目类型推断时，仍需保留类型检查。 |
