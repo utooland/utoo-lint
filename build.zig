@@ -22,6 +22,14 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     exe_module.addImport("utoo_lint", lint_module);
+    const version = b.option([]const u8, "version", "Native CLI version without the v prefix") orelse @import("build.zig.zon").version;
+    _ = std.SemanticVersion.parse(version) catch {
+        std.log.err("expected a semantic version for -Dversion, got '{s}'", .{version});
+        std.process.exit(1);
+    };
+    const cli_options = b.addOptions();
+    cli_options.addOption([]const u8, "version", version);
+    exe_module.addOptions("cli_options", cli_options);
 
     const exe = b.addExecutable(.{
         .name = "utoo-lint",
@@ -129,6 +137,15 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run unit tests and rule snapshots");
     test_step.dependOn(&run_unit_tests.step);
     test_step.dependOn(&run_snapshot_tests.step);
+
+    for ([_][]const u8{ "--version", "-v" }) |flag| {
+        const version_check = b.addRunArtifact(exe);
+        version_check.addArgs(&.{ "--config=missing-config.json", flag });
+        version_check.expectStdOutEqual(b.fmt("v{s}\n", .{version}));
+        version_check.expectStdErrEqual("");
+        version_check.expectExitCode(0);
+        test_step.dependOn(&version_check.step);
+    }
 }
 
 fn createParserModule(
