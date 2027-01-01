@@ -1,0 +1,51 @@
+npm/utoo-lint/test/safe-autofixes.test.mjs
+  s_1cb6eb52ee0895::t_1a50d8da0d8f40 17,28
+tests/rules/typescript_eslint_array_type.zig
+  s_1cb6eb52ee0895::t_249a91bf9281fe 142-203
+docs/rule-status.md
+  s_1cb6eb52ee0895::t_92d18b131b246f 395
+tests/snapshots/specs/typescript-eslint/array-type/tuple.options.json
+  s_1cb6eb52ee0895::t_df34fa774c1095 1
+docs/rule-status.zh-CN.md
+  s_1cb6eb52ee0895::t_5ea8be28196ea5 391
+src/rules/root.zig
+  s_1cb6eb52ee0895::t_df9430c03a9744 1600,2445-2447,2748-2750
+src/core.zig
+  s_1cb6eb52ee0895::t_df9430c03a9744 3308,4227-4228,9875,9878,9880,9882,9886
+tests/snapshots/specs/typescript-eslint/array-type/tuple.ts
+  s_1cb6eb52ee0895::t_df34fa774c1095 1-2
+tests/wasm.mjs
+  s_1cb6eb52ee0895::t_c53fec59b4026e 295-305
+src/rules/typescript_eslint_array_type.zig
+  s_1cb6eb52ee0895::t_2db3a0c34b22a3 95-99,120-132,160-168
+  s_1cb6eb52ee0895::t_5dbb2e43bc478b 10-35,42-44,49,51-52,54-73,82-94,100-114,116,118-119,133-139,141
+tests/snapshots/specs/typescript-eslint/array-type/tuple.ts.snap
+  s_1cb6eb52ee0895::t_8bec12d49de9e9 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "67dbc290cb1c8e67fe5defce06a1d15be171998a",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1a50d8da0d8f40": 4,
+    "t_249a91bf9281fe": 4,
+    "t_2db3a0c34b22a3": 4,
+    "t_5dbb2e43bc478b": 4,
+    "t_5ea8be28196ea5": 4,
+    "t_92d18b131b246f": 4,
+    "t_c53fec59b4026e": 4,
+    "t_df34fa774c1095": 4,
+    "t_df9430c03a9744": 4
+  }
+}
