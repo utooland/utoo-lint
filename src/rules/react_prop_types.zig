@@ -144,7 +144,7 @@ pub fn run(
     ignore: *const core.ReactPropTypesIgnoreNames,
     custom_validators: *const core.ReactPropTypesIgnoreNames,
 ) Allocator.Error!void {
-    var state = try collectWithCustomValidators(allocator, tree, symbols, custom_validators);
+    var state = try collectFor(allocator, tree, symbols, custom_validators, .validation);
     defer state.deinit(allocator);
 
     try finish(allocator, diagnostics, tree, &state, skip_undeclared, ignore);
@@ -165,12 +165,25 @@ pub fn collectWithCustomValidators(
     symbols: SymbolTable,
     custom_validators: *const core.ReactPropTypesIgnoreNames,
 ) Allocator.Error!State {
+    return collectFor(allocator, tree, symbols, custom_validators, .usage);
+}
+
+const CollectionMode = enum { validation, usage };
+
+fn collectFor(
+    allocator: Allocator,
+    tree: *const ast.Tree,
+    symbols: SymbolTable,
+    custom_validators: *const core.ReactPropTypesIgnoreNames,
+    mode: CollectionMode,
+) Allocator.Error!State {
     var state = State{ .symbols = symbols };
     errdefer state.deinit(allocator);
 
     try collectComponents(allocator, tree, &state, custom_validators);
 
     var visitor = UsageVisitor{
+        .mode = mode,
         .allocator = allocator,
         .state = &state,
     };
@@ -650,6 +663,7 @@ fn ensureDeclaredProp(
 }
 
 const UsageVisitor = struct {
+    mode: CollectionMode,
     allocator: Allocator,
     state: *State,
     component_stack: std.ArrayList(?usize) = .empty,
@@ -733,10 +747,10 @@ const UsageVisitor = struct {
     }
 
     fn propPath(self: *UsageVisitor, tree: *const ast.Tree, index: ast.NodeIndex, buffer: *[max_prop_depth][]const u8) ?[]const []const u8 {
-        if (propSourcePath(tree, unwrapPropFallback(tree, index), null, buffer)) |path| return path;
+        var current = propSource(tree, index, self.mode);
+        if (propSourcePath(tree, current, null, buffer)) |path| return path;
         var reversed: [max_prop_depth][]const u8 = undefined;
         var len: usize = 0;
-        var current = unwrapPropFallback(tree, index);
         while (current != .null) {
             const member = switch (tree.data(current)) {
                 .member_expression => |value| value,
@@ -745,7 +759,7 @@ const UsageVisitor = struct {
             if (len == reversed.len) return null;
             reversed[len] = propertyName(tree, member.property, member.computed) orelse return null;
             len += 1;
-            current = unwrapPropFallback(tree, member.object);
+            current = propSource(tree, member.object, self.mode);
         }
         if (current == .null or tree.data(current) != .identifier_reference) return null;
         const symbol = self.state.symbols.symbolOf(current) orelse return null;
@@ -839,8 +853,11 @@ const UsageVisitor = struct {
     }
 };
 
-fn unwrapPropFallback(tree: *const ast.Tree, index: ast.NodeIndex) ast.NodeIndex {
+fn propSource(tree: *const ast.Tree, index: ast.NodeIndex, mode: CollectionMode) ast.NodeIndex {
     var current = unwrapTransparent(tree, index);
+    // A fallback may read a declared shape, but its result is not necessarily
+    // the prop. Only no-unused-prop-types should follow that possible alias.
+    if (mode == .validation) return current;
     while (current != .null) {
         const logical = switch (tree.data(current)) {
             .logical_expression => |value| value,

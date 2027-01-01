@@ -345,3 +345,38 @@ test "forwardRef second generic declares props through React wrappers" {
         try std.testing.expectEqual(case.count, helpers.countRule(result, lint.rules.react_prop_types.id));
     }
 }
+
+test "react/prop-types does not require nested validation through logical fallbacks" {
+    const cases = [_][]const u8{
+        "function Card(props) { const {user} = props; const {a,b} = user || {}; return <div>{a}{b}</div>; }",
+        "function Card(props) { const {a,b} = props.user ?? {}; return <div>{a}{b}</div>; }",
+        "function Card({user}) { const alias = user || other; return <div>{alias.a}</div>; }",
+        "function Card({user}) { return <div>{(user ?? {}).a}</div>; }",
+    };
+    for (cases) |source| {
+        var result = try lint.lintSource(std.testing.allocator, source, "fixture.tsx", propTypesOnly());
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(1, result.diagnostics.len);
+        try std.testing.expectEqualStrings("'user' is missing in props validation", result.diagnostics[0].message);
+    }
+}
+
+test "react/prop-types preserves direct reads after a fallback and nested usage for unused shapes" {
+    const source =
+        \\function Card({user}) {
+        \\  const {name, extra} = user || {};
+        \\  return <div>{name}{extra}{user.extra}</div>;
+        \\}
+        \\Card.propTypes = {user: PropTypes.shape({ name: PropTypes.string, other: PropTypes.string })};
+    ;
+    var options = propTypesOnly();
+    options.react_no_unused_prop_types = true;
+    options.react_no_unused_prop_types_skip_shape_props = false;
+    var result = try lint.lintSource(std.testing.allocator, source, "fixture.tsx", options);
+    defer result.deinit(std.testing.allocator);
+    try std.testing.expectEqual(2, result.diagnostics.len);
+    try std.testing.expectEqualStrings("'user.extra' is missing in props validation", result.diagnostics[0].message);
+    try std.testing.expectEqualStrings("'user.other' PropType is defined but prop is never used", result.diagnostics[1].message);
+    const start = std.mem.indexOf(u8, source, "user.extra").? + "user.".len;
+    try std.testing.expectEqual(start, result.diagnostics[0].span.start);
+}
