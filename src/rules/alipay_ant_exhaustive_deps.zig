@@ -250,9 +250,9 @@ const Visitor = struct {
         if (!isFunctionLike(ctx.tree, callback)) {
             try self.reportFmt(
                 ctx.tree,
-                if (self.options.group_dependency_reports) call.callee else callback,
+                call.callee,
                 "React Hook {s} received a function whose dependencies are unknown. Pass an inline function instead.",
-                .{hook.source},
+                .{hook.name},
             );
             return .proceed;
         }

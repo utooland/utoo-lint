@@ -72,6 +72,16 @@ test "reports react-hooks/exhaustive-deps unnecessary and unstable dependencies"
     try std.testing.expect(hasMessage(result, "unstable dependency: 'handler'"));
 }
 
+test "react-hooks/exhaustive-deps locates an opaque callback on the hook callee" {
+    const source = "function App({cb}) { React.useCallback(wrap(cb), [cb]); }";
+    var result = try lint.lintSource(std.testing.allocator, source, "test.jsx", optionsOnly());
+    defer result.deinit(std.testing.allocator);
+    try std.testing.expectEqual(1, result.diagnostics.len);
+    const diagnostic = result.diagnostics[0];
+    try std.testing.expectEqualStrings("React.useCallback", source[diagnostic.span.start..diagnostic.span.end]);
+    try std.testing.expect(std.mem.startsWith(u8, diagnostic.message, "React Hook useCallback received a function"));
+}
+
 test "supports react-hooks/exhaustive-deps additionalHooks configuration" {
     var parsed = try std.json.parseFromSlice(
         std.json.Value,
