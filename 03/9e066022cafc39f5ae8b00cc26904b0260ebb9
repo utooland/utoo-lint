@@ -1,0 +1,47 @@
+src/rules/typescript_eslint_restrict_plus_operands.zig
+  s_1cb6eb52ee0895::t_e9c4ff5d32a663 133-136,138-147,153-155,158,160-163,170-171,227-234
+tests/rules/typescript_eslint_restrict_plus_operands.zig
+  s_1cb6eb52ee0895::t_3fb4c566616fca 631-634
+  s_1cb6eb52ee0895::t_b0b241af593894 277
+  s_1cb6eb52ee0895::t_cc78bb86b60695 610-630,635-646
+tests/snapshots/specs/typescript-eslint/restrict-plus-operands/calls-arrays-compound.options.json
+  s_1cb6eb52ee0895::t_f7764c2beed1c4 1
+tests/snapshots/specs/typescript-eslint/restrict-plus-operands/aliased-any.ts.snap
+  s_1cb6eb52ee0895::t_4ae830a933a1bf 24,26-27,35,37-38
+tests/snapshots/specs/typescript-eslint/restrict-plus-operands/any-call-chain.ts.snap
+  s_1cb6eb52ee0895::t_667f8a219fe9a1 22,24-25
+tests/snapshots/specs/typescript-eslint/restrict-plus-operands/any-callback.ts.snap
+  s_1cb6eb52ee0895::t_b2834631b5d79f 22,24-25
+tests/snapshots/specs/typescript-eslint/restrict-plus-operands/calls-arrays-compound.ts.snap
+  s_1cb6eb52ee0895::t_578a439801d93e 15,22-23,25,33,35-45,47
+tests/snapshots/specs/typescript-eslint/restrict-plus-operands/destructured-any.ts.snap
+  s_1cb6eb52ee0895::t_659b23b06ec2e1 22,24-25,33,35-36
+tests/snapshots/specs/typescript-eslint/restrict-plus-operands/explicit-any.ts.snap
+  s_1cb6eb52ee0895::t_b482e9eae58385 21,23-24
+tests/snapshots/specs/typescript-eslint/restrict-plus-operands/implicit-any.ts.snap
+  s_1cb6eb52ee0895::t_9d6b942332e5b1 22,24-25,33,35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "039e066022cafc39f5ae8b00cc26904b0260ebb9",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3fb4c566616fca": 4,
+    "t_ab7130e107ced9": 4,
+    "t_b0b241af593894": 4,
+    "t_cc78bb86b60695": 4,
+    "t_e9c4ff5d32a663": 4,
+    "t_f7764c2beed1c4": 4
+  }
+}
