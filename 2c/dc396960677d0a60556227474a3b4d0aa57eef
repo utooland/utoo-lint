@@ -1,0 +1,28 @@
+src/rules/react_display_name.zig
+  s_1cb6eb52ee0895::t_9c54d10c25ab4e 137,149,159-166,170,269-295
+tests/rules/react_display_name.zig
+  s_1cb6eb52ee0895::t_bbd5bc1011a465 184-215
+src/rules/root.zig
+  s_1cb6eb52ee0895::t_ad9c997fd75f68 3898
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "2cdc396960677d0a60556227474a3b4d0aa57eef",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_9c54d10c25ab4e": 4,
+    "t_ad9c997fd75f68": 4,
+    "t_bbd5bc1011a465": 4
+  }
+}
