@@ -1,0 +1,34 @@
+src/main.zig
+  s_1cb6eb52ee0895::t_aee809d18cf380 106-110,1424,1426-1427,2875-2876
+.github/workflows/release.yml
+  s_1cb6eb52ee0895::t_b74b1171a43b63 70-71,73-77
+CONTRIBUTING.md
+  s_1cb6eb52ee0895::t_85ada7089b8295 69,73-76
+  s_1cb6eb52ee0895::t_336c94b93c7e53 77
+build.zig
+  s_1cb6eb52ee0895::t_bab059b2b414a7 25,30-32
+  s_1cb6eb52ee0895::t_742535018649cb 26-29,140-148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "fc15ecf18b4136549ee426614c2af30e698b0356",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_742535018649cb": 4,
+    "t_85ada7089b8295": 4,
+    "t_aee809d18cf380": 4,
+    "t_b74b1171a43b63": 4,
+    "t_bab059b2b414a7": 4
+  }
+}
