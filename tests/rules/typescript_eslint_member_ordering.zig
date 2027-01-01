@@ -62,6 +62,47 @@ test "allows @typescript-eslint/member-ordering correct fishlint order" {
     try std.testing.expect(!helpers.hasRule(result, lint.rules.typescript_eslint_member_ordering.id));
 }
 
+test "member-ordering reports complete declarations and the first later group" {
+    const source =
+        \\class Example {
+        \\  private x = 1;
+        \\  protected later() {}
+        \\  public static value = 2;
+        \\  public run() {
+        \\    return 1;
+        \\  }
+        \\}
+    ;
+    var options = lint.Options.allDisabled();
+    options.typescript_eslint_member_ordering = true;
+    var result = try lint.lintSource(std.testing.allocator, source, "fixture.ts", options);
+    defer result.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(2, result.diagnostics.len);
+    const field = result.diagnostics[0];
+    const method = result.diagnostics[1];
+    try std.testing.expectEqualStrings("public static value = 2;", source[field.span.start..field.span.end]);
+    try std.testing.expectEqualStrings("Member value should be declared before all private instance field definitions.", field.message);
+    try std.testing.expectEqualStrings("public run() {\n    return 1;\n  }", source[method.span.start..method.span.end]);
+    try std.testing.expectEqualStrings("Member run should be declared before all protected instance method definitions.", method.message);
+}
+
+test "member-ordering treats function fields as methods and ignores unranked accessors" {
+    const cases = [_]struct { source: []const u8, count: usize }{
+        .{ .source = "class A { fn = () => 1; value = 1; }", .count = 1 },
+        .{ .source = "class A { fn = function() {}; value = 1; }", .count = 1 },
+        .{ .source = "class A { get x() { return 1; } set x(v: number) {} value = 1; }", .count = 0 },
+        .{ .source = "class A { static fn = function() {}; value = 1; }", .count = 0 },
+    };
+    for (cases) |case| {
+        var options = lint.Options.allDisabled();
+        options.typescript_eslint_member_ordering = true;
+        var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.ts", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(case.count, result.diagnostics.len);
+    }
+}
+
 test "can disable @typescript-eslint/member-ordering" {
     const source =
         \\class Example {
