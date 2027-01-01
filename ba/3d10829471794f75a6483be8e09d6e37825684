@@ -1,0 +1,24 @@
+scripts/verify-npm-wrapper.test.mjs
+  s_1cb6eb52ee0895::t_7be0c75d04039e 1-46
+.github/workflows/ci.yml
+  s_1cb6eb52ee0895::t_7be0c75d04039e 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "ba3d10829471794f75a6483be8e09d6e37825684",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_7be0c75d04039e": 4
+  }
+}
