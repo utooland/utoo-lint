@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/benchmark.yml"
+      - ".github/actions/setup-zig/**"
       - "benchmarks/**"
       - "build.zig"
       - "build.zig.zon"
@@ -18,6 +19,7 @@ on:
       - main
     paths:
       - ".github/workflows/benchmark.yml"
+      - ".github/actions/setup-zig/**"
       - "benchmarks/**"
       - "build.zig"
       - "build.zig.zon"
@@ -45,19 +47,19 @@ jobs:
           submodules: recursive
 
       - name: Setup Zig
-        uses: mlugg/setup-zig@v2
-        with:
-          version: 0.17.0
+        uses: ./.github/actions/setup-zig
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
+      # The benchmark runner ships Node 18. Bootstrap Node before installing pnpm.
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+          cache_dependency_path: pnpm-lock.yaml
 
       - name: Install benchmark dependencies
         run: pnpm install --frozen-lockfile

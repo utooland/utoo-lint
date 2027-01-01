@@ -1,0 +1,31 @@
+name: Setup Zig
+description: Install the pinned compiler and persist Zig's global build cache.
+
+inputs:
+  version:
+    description: Exact Zig release
+    default: "0.17.0"
+
+runs:
+  using: composite
+  steps:
+    - name: Cache Zig toolchain
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.tool_cache }}/zig/${{ inputs.version }}
+        key: zig-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}
+
+    - name: Install Zig
+      uses: vercel-labs/setup-zig@83c1594f26b86da8a9a8ddd9b5ee5f3af0f96943 # v1.0.2
+      with:
+        version: ${{ inputs.version }}
+
+    - name: Set global cache directory
+      shell: bash
+      run: echo "ZIG_GLOBAL_CACHE_DIR=$RUNNER_TEMP/zig-global-cache" >> "$GITHUB_ENV"
+
+    - name: Cache Zig build dependencies
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/zig-global-cache
+        key: zig-build-v1-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ github.job }}-${{ hashFiles('build.zig', 'build.zig.zon') }}

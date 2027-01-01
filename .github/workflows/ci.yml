@@ -24,7 +24,7 @@ jobs:
           submodules: recursive
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -36,9 +36,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Setup Zig
-        uses: mlugg/setup-zig@v2
-        with:
-          version: 0.17.0
+        uses: ./.github/actions/setup-zig
 
       # The native suites use the same OS, architecture and Zig toolchain.
       # Keep the package build and all Node-facing checks in every matrix job.
@@ -83,7 +81,7 @@ jobs:
           submodules: recursive
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -98,9 +96,7 @@ jobs:
         run: pnpm test:release-publish
 
       - name: Setup Zig
-        uses: mlugg/setup-zig@v2
-        with:
-          version: 0.17.0
+        uses: ./.github/actions/setup-zig
 
       - name: Build and stage WebAssembly package
         run: pnpm package:wasm
