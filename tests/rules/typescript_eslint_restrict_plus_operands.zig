@@ -48,6 +48,31 @@ test "calls array elements and compound additions retain any operands" {
     }
 }
 
+test "legacy checkCompoundAssignments is the inverse of skipCompoundAssignments" {
+    const cases = [_]struct { config: []const u8, count: usize }{
+        .{ .config = "[\"warn\",{\"checkCompoundAssignments\":false}]", .count = 1 },
+        .{ .config = "[\"warn\",{\"checkCompoundAssignments\":true}]", .count = 2 },
+        .{ .config = "[\"warn\",{\"checkCompoundAssignments\":true,\"skipCompoundAssignments\":true}]", .count = 1 },
+        .{ .config = "[\"warn\",{\"checkCompoundAssignments\":false,\"skipCompoundAssignments\":false}]", .count = 2 },
+        .{ .config = "\"warn\"", .count = 2 },
+    };
+    const rule = lint.rules.typescript_eslint_restrict_plus_operands.id;
+    var options = lint.Options.allDisabled();
+    for (cases) |case| {
+        var config = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, case.config, .{});
+        defer config.deinit();
+        try options.setByRuleConfigValue(rule, config.value);
+        const source = "let total: number = 1; total += 'x'; total + 'x';";
+        var result = try lint.lintSource(std.testing.allocator, source, "fixture.ts", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(case.count, helpers.countRule(result, rule));
+    }
+
+    var bad = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, "[\"warn\",{\"checkCompoundAssignments\":1}]", .{});
+    defer bad.deinit();
+    try std.testing.expectError(error.UnsupportedRuleConfigValue, options.setByRuleConfigValue(rule, bad.value));
+}
+
 test "configured skipCompoundAssignments leaves ordinary addition enabled" {
     for ([_]bool{ false, true }) |skip| {
         var config = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, if (skip)

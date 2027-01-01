@@ -4329,7 +4329,8 @@ pub const Options = struct {
         if (std.mem.eql(u8, cli_name, "@typescript-eslint/restrict-plus-operands")) {
             self.typescript_eslint_restrict_plus_operands_allow_number_and_string = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "allowNumberAndString", false);
             self.typescript_eslint_restrict_plus_operands_allow_any = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "allowAny", true);
-            self.typescript_eslint_restrict_plus_operands_skip_compound_assignments = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "skipCompoundAssignments", false);
+            const check_compound = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "checkCompoundAssignments", true);
+            self.typescript_eslint_restrict_plus_operands_skip_compound_assignments = try typescriptEslintRestrictPlusOperandsBoolOptionFromConfig(value, "skipCompoundAssignments", !check_compound);
         }
         if (std.mem.eql(u8, cli_name, "no-undef")) {
             self.no_undef_typeof = try noUndefTypeofFromConfig(value);
