@@ -55,18 +55,7 @@ jobs:
         run: ./scripts/package-npm.sh
 
       - name: Verify npm wrapper
-        run: |
-          node npm/utoo-lint/bin/utoo-lint.js --no-config test/fixtures/bad.ts
-          frontend_fixture="$(mktemp -d)"
-          trap 'rm -rf "$frontend_fixture"' EXIT
-          mkdir -p "$frontend_fixture/src"
-          cp npm/utoo-lint/configs/frontend.json "$frontend_fixture/utlint.config.json"
-          cp test/fixtures/bad.ts "$frontend_fixture/src/bad.ts"
-          set +e
-          node npm/utoo-lint/bin/utoo-lint.js --config="$frontend_fixture/utlint.config.json" "$frontend_fixture/src/bad.ts"
-          status=$?
-          set -e
-          test "$status" -eq 1
+        run: node --test scripts/verify-npm-wrapper.test.mjs
 
       - name: Test npm package
         run: pnpm --dir npm/utoo-lint test
