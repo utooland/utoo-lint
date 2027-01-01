@@ -154,6 +154,24 @@ test "reports react/prop-types for destructured parameters" {
     try std.testing.expect(std.mem.eql(u8, result.diagnostics[2].message, "'user.id' is missing in props validation"));
 }
 
+test "react/prop-types reports the complete destructured property, including aliases and defaults" {
+    const cases = [_]struct { source: []const u8, span: []const u8 }{
+        .{ .source = "const Card = ({visible = false}) => <div/>;", .span = "visible = false" },
+        .{ .source = "function Card({visible: show = true}) { return <div>{show}</div>; }", .span = "visible: show = true" },
+        .{ .source = "function Card({visible: show}) { return <div>{show}</div>; }", .span = "visible: show" },
+        .{ .source = "function Card(props) { const {visible = flags.show} = props; return <div/>; }", .span = "visible = flags.show" },
+        .{ .source = "function Card({visible}) { return <div>{visible}</div>; }", .span = "visible" },
+    };
+    for (cases) |case| {
+        var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.tsx", propTypesOnly());
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(1, result.diagnostics.len);
+        const diagnostic = result.diagnostics[0];
+        try std.testing.expectEqualStrings("'visible' is missing in props validation", diagnostic.message);
+        try std.testing.expectEqualStrings(case.span, case.source[diagnostic.span.start..diagnostic.span.end]);
+    }
+}
+
 test "reports react/prop-types for class components" {
     const source =
         \\import React from 'react';

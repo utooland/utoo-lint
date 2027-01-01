@@ -916,7 +916,7 @@ fn collectPatternUsage(
         @memcpy(path_buffer[0..prefix.len], prefix);
         path_buffer[prefix.len] = key;
         const path = path_buffer[0 .. prefix.len + 1];
-        try addUsedProp(allocator, component, path, property.key);
+        try addUsedProp(allocator, component, path, property_index);
         try collectPatternUsage(allocator, tree, state, component, property.value, path);
     }
 }
