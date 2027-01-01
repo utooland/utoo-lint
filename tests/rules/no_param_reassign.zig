@@ -113,6 +113,36 @@ test "reports no-param-reassign for parameter property writes when props is enab
     try std.testing.expectEqual(@as(usize, 6), helpers.countRule(result, lint.rules.no_param_reassign.id));
 }
 
+test "no-param-reassign tracks TypeScript wrappers through the written object only" {
+    const source =
+        \\function update(target: any, other: any, ctx: any, key: string) {
+        \\  (target as Record<string, unknown>)[key] = 1;
+        \\  ((target as any).nested as any).value++;
+        \\  delete target!.name;
+        \\  (<any>target).value = 1;
+        \\  (target satisfies object).value = 1;
+        \\  (target as any) = {};
+        \\  (ctx as any).value = 1;
+        \\  const local = {};
+        \\  local[target!.key] = other;
+        \\}
+    ;
+
+    var options = lint.Options.allDisabled();
+    options.no_param_reassign = true;
+    try options.no_param_reassign_ignore_property_modifications_for.append("ctx");
+    for ([_]bool{ true, false }) |props| {
+        options.no_param_reassign_props = if (props) .yes else .no;
+        var result = try lint.lintSource(std.testing.allocator, source, "fixture.ts", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(@as(usize, if (props) 6 else 1), result.diagnostics.len);
+        for (result.diagnostics) |diagnostic| {
+            try std.testing.expectEqualStrings(lint.rules.no_param_reassign.id, diagnostic.rule_id);
+            try std.testing.expectEqualStrings("target", source[diagnostic.span.start..diagnostic.span.end]);
+        }
+    }
+}
+
 test "allows configured parameter property modification names" {
     const source =
         \\function middleware(req, res, ctx) {
