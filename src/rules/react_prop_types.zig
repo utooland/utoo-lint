@@ -265,6 +265,13 @@ fn collectClassDeclaration(
     const name = bindingIdentifierName(tree, class.id) orelse return;
     const component_index = try state.ensureComponent(allocator, name, index, true);
     try appendNode(allocator, &state.components.items[component_index].class_nodes, index);
+    if (class.super_type_arguments != .null and class.super_class != .null) {
+        const context = ReactContext{ .tree = tree, .symbols = state.symbols };
+        if (context.isReactApi(class.super_class, "Component") or context.isReactApi(class.super_class, "PureComponent")) {
+            const arguments = tree.extra(tree.data(class.super_type_arguments).ts_type_parameter_instantiation.params);
+            if (arguments.len > 0) try collectComponentTypeProps(allocator, tree, state, component_index, arguments[0]);
+        }
+    }
     try collectClassPropTypes(allocator, tree, class, component_index, state, custom_validators);
 }
 
@@ -286,8 +293,7 @@ fn collectVariableDeclarator(
             const component_index = try state.ensureComponent(allocator, name, index, true);
             try appendNode(allocator, &state.components.items[component_index].function_nodes, init);
             if (reactFunctionComponentProps(tree, declarator.id)) |props_type| {
-                const unresolved = try collectTypeProps(allocator, tree, state.symbols, props_type, &state.components.items[component_index].declared_props, 0);
-                state.components.items[component_index].ignore_props_validation = state.components.items[component_index].ignore_props_validation or unresolved;
+                try collectComponentTypeProps(allocator, tree, state, component_index, props_type);
             }
         },
         .call_expression => |call| {
@@ -303,11 +309,10 @@ fn collectVariableDeclarator(
             const component_index = try state.ensureComponent(allocator, name, index, true);
             try appendNode(allocator, &state.components.items[component_index].function_nodes, wrapped);
             if (wrapperPropsType(tree, state.symbols, call)) |props_type| {
-                state.components.items[component_index].ignore_props_validation = try collectTypeProps(allocator, tree, state.symbols, props_type, &state.components.items[component_index].declared_props, 0);
+                try collectComponentTypeProps(allocator, tree, state, component_index, props_type);
             }
             if (reactFunctionComponentProps(tree, declarator.id)) |props_type| {
-                const unresolved = try collectTypeProps(allocator, tree, state.symbols, props_type, &state.components.items[component_index].declared_props, 0);
-                state.components.items[component_index].ignore_props_validation = state.components.items[component_index].ignore_props_validation or unresolved;
+                try collectComponentTypeProps(allocator, tree, state, component_index, props_type);
             }
         },
         else => {},
@@ -325,24 +330,31 @@ fn reactFunctionComponentProps(tree: *const ast.Tree, binding: ast.NodeIndex) ?a
         .ts_type_reference => |value| value,
         else => return null,
     };
-    if (reference.type_arguments == .null or !isReactFunctionComponentType(tree, reference.type_name)) return null;
+    if (reference.type_arguments == .null) return null;
+    const position = reactPropsArgumentIndex(tree, reference.type_name) orelse return null;
     const arguments = tree.extra(tree.data(reference.type_arguments).ts_type_parameter_instantiation.params);
-    return if (arguments.len > 0) arguments[0] else null;
+    return if (arguments.len > position) arguments[position] else null;
 }
 
-fn isReactFunctionComponentType(tree: *const ast.Tree, type_name: ast.NodeIndex) bool {
+fn propsArgumentIndex(name: []const u8) ?usize {
+    if (std.mem.eql(u8, name, "FC") or std.mem.eql(u8, name, "FunctionComponent")) return 0;
+    if (std.mem.eql(u8, name, "ForwardRefRenderFunction")) return 1;
+    return null;
+}
+
+fn reactPropsArgumentIndex(tree: *const ast.Tree, type_name: ast.NodeIndex) ?usize {
     const qualified = switch (tree.data(type_name)) {
         .ts_qualified_name => |name| name,
         else => null,
     };
     const local = if (qualified) |name| identifierReferenceName(tree, name.left) else identifierReferenceName(tree, type_name);
-    const local_name = local orelse return false;
-    if (qualified) |name| {
-        const member = propertyName(tree, name.right, false) orelse return false;
-        if (!std.mem.eql(u8, member, "FC") and !std.mem.eql(u8, member, "FunctionComponent")) return false;
-    }
-    for (tree.nodes.items(.data)) |data| {
-        const declaration = switch (data) {
+    const local_name = local orelse return null;
+    const position = if (qualified) |name|
+        propsArgumentIndex(propertyName(tree, name.right, false) orelse return null) orelse return null
+    else
+        null;
+    for (tree.extra(tree.data(tree.root).program.body)) |statement| {
+        const declaration = switch (tree.data(statement)) {
             .import_declaration => |value| value,
             else => continue,
         };
@@ -354,21 +366,27 @@ fn isReactFunctionComponentType(tree: *const ast.Tree, type_name: ast.NodeIndex)
         for (tree.extra(declaration.specifiers)) |specifier| {
             switch (tree.data(specifier)) {
                 .import_default_specifier => |value| if (qualified != null and std.mem.eql(u8, bindingIdentifierName(tree, value.local) orelse "", local_name)) {
-                    return true;
+                    return position;
                 },
                 .import_namespace_specifier => |value| if (qualified != null and std.mem.eql(u8, bindingIdentifierName(tree, value.local) orelse "", local_name)) {
-                    return true;
+                    return position;
                 },
                 .import_specifier => |value| {
                     if (qualified != null or !std.mem.eql(u8, bindingIdentifierName(tree, value.local) orelse "", local_name)) continue;
                     const imported = propertyName(tree, value.imported, false) orelse continue;
-                    if (std.mem.eql(u8, imported, "FC") or std.mem.eql(u8, imported, "FunctionComponent")) return true;
+                    return propsArgumentIndex(imported);
                 },
                 else => {},
             }
         }
     }
-    return false;
+    return null;
+}
+
+fn collectComponentTypeProps(allocator: Allocator, tree: *const ast.Tree, state: *State, component_index: usize, annotation: ast.NodeIndex) Allocator.Error!void {
+    const component = &state.components.items[component_index];
+    const unresolved = try collectTypeProps(allocator, tree, state.symbols, annotation, &component.declared_props, 0);
+    component.ignore_props_validation = component.ignore_props_validation or unresolved;
 }
 
 fn collectTypeProps(allocator: Allocator, tree: *const ast.Tree, symbols: SymbolTable, index: ast.NodeIndex, props: *std.ArrayList(DeclaredProp), depth: usize) Allocator.Error!bool {
@@ -858,8 +876,7 @@ fn collectComponentParams(
         .array_pattern => |binding| binding.type_annotation,
         else => .null,
     };
-    const unresolved = try collectTypeProps(allocator, tree, state.symbols, annotation, &state.components.items[component_index].declared_props, 0);
-    state.components.items[component_index].ignore_props_validation = state.components.items[component_index].ignore_props_validation or unresolved;
+    try collectComponentTypeProps(allocator, tree, state, component_index, annotation);
     try collectPatternUsage(allocator, tree, state, &state.components.items[component_index], pattern, &.{});
     if (bindingIdentifierName(tree, pattern)) |name| return name;
     return null;

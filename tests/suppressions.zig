@@ -300,6 +300,28 @@ test "utlint-ignore-all suppresses a named rule throughout the file" {
     try std.testing.expectEqual(@as(usize, 1), helpers.countRule(result, lint.rules.no_console.id));
 }
 
+test "utlint directives follow JavaScript whitespace and hashbang boundaries" {
+    var options = lint.Options.allDisabled();
+    options.no_debugger = true;
+    options.no_console = true;
+
+    inline for (.{ "\n", "\r\n", "\r", "\u{2028}", "\u{2029}" }) |newline| {
+        const source = "#!/usr/bin/env node" ++ newline ++
+            "// utlint-ignore-all no-console" ++ newline ++
+            "console.log(1);" ++ newline ++
+            "// utlint-ignore no-debugger" ++ newline ++
+            "\u{00a0}/* comment */" ++ newline ++
+            "debugger;" ++ newline ++
+            "debugger;";
+        var result = try lint.lintSource(std.testing.allocator, source, "fixture.js", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(@as(usize, 1), result.diagnostics.len);
+        try std.testing.expectEqualStrings(lint.rules.no_debugger.id, result.diagnostics[0].rule_id);
+        try std.testing.expectEqual(source.len, result.diagnostics[0].span.end);
+        try std.testing.expectEqual(@as(usize, 2), result.suppressed_diagnostics.len);
+    }
+}
+
 test "utlint-ignore-all remains top-level after a shebang" {
     const source =
         \\#!/usr/bin/env node

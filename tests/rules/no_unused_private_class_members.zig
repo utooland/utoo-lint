@@ -47,6 +47,28 @@ test "allows no-unused-private-class-members for read private members" {
     try std.testing.expect(!helpers.hasRule(result, lint.rules.no_unused_private_class_members.id));
 }
 
+test "counts private names in TypeScript type queries and brand checks as uses" {
+    const source =
+        \\class Example {
+        \\  #field = 1;
+        \\  #method() {}
+        \\  #brand;
+        \\  #unused;
+        \\  copy: typeof this.#field;
+        \\  run(value: typeof this.#method) { return #brand in value; }
+        \\}
+    ;
+
+    var options = lint.Options.allDisabled();
+    options.no_unused_private_class_members = true;
+    var result = try lint.lintSource(std.testing.allocator, source, "fixture.ts", options);
+    defer result.deinit(std.testing.allocator);
+
+    try std.testing.expectEqual(@as(usize, 1), result.diagnostics.len);
+    try std.testing.expectEqualStrings(lint.rules.no_unused_private_class_members.id, result.diagnostics[0].rule_id);
+    try std.testing.expectEqual(std.mem.indexOf(u8, source, "#unused").?, result.diagnostics[0].span.start);
+}
+
 test "does not treat pure private field writes as reads" {
     const source =
         \\class Example {

@@ -17,6 +17,7 @@ const configModule = require("./lib/config-module.cjs");
 const estreeParser = require("./lib/estree-parser.cjs");
 const pluginRunner = require("./lib/plugin-runner.cjs");
 const { tokenWindow, selectTokenItems } = require("./lib/source-code-tokens.cjs");
+const { sourceLineStartIndices, sourceLocFromIndex, splitSourceLines, skipLineComment, directiveLocations } = require("./lib/source-locations.cjs");
 
 const version = JSON.parse(readFileSync(join(__dirname, "package.json"), "utf8")).version;
 
@@ -3130,12 +3131,23 @@ function applyDisableDirectives(messages, sourceCode) {
   if (messages.length === 0) {
     return { messages, suppressedMessages: [] };
   }
-  const directives = sourceCode.getDisableDirectives()
+  return filterDirectiveMessages(messages, sourceCode.getDisableDirectives(), sourceCode.getAllComments(), (comment) => {
+    const tokens = sourceCode.getAllTokens();
+    const next = tokens.find((token) => token.range?.[0] >= comment.range?.[1]);
+    return {
+      nextCodeLine: next?.loc?.start?.line ?? null,
+      topLevel: tokens.every((token) => token.range?.[0] >= comment.range?.[0])
+    };
+  });
+}
+
+function filterDirectiveMessages(messages, disableDirectives, comments, locate) {
+  const directives = disableDirectives
     .filter((directive) => directive.node?.loc?.start?.line)
     .filter((directive) => directive.type !== "eslint-disable-line" || directive.node.loc.start.line === directive.node.loc.end.line)
     .sort((left, right) => left.node.loc.start.line - right.node.loc.start.line);
-  const utlintDirectives = sourceCode.getAllComments()
-    .map((comment) => utlintDirectiveFromComment(comment, sourceCode))
+  const utlintDirectives = comments
+    .map((comment, index) => utlintDirectiveFromComment(comment, index, locate))
     .filter(Boolean)
     .sort((left, right) => left.node.range[0] - right.node.range[0]);
   if (directives.length === 0 && utlintDirectives.length === 0) {
@@ -3165,7 +3177,7 @@ function applyDisableDirectives(messages, sourceCode) {
   return { messages: kept, suppressedMessages: suppressed };
 }
 
-function utlintDirectiveFromComment(comment, sourceCode) {
+function utlintDirectiveFromComment(comment, index, locate) {
   const match = String(comment?.value ?? "").trim().match(/^(utlint-ignore(?:-all|-start|-end)?)\b\s*(.*)$/u);
   if (!match) {
     return null;
@@ -3175,14 +3187,12 @@ function utlintDirectiveFromComment(comment, sourceCode) {
   const colon = tail.indexOf(":");
   const rawRuleId = (colon === -1 ? tail : tail.slice(0, colon)).trim();
   const justification = colon === -1 ? "" : tail.slice(colon + 1).trim();
-  const nextToken = sourceCode.getAllTokens().find((token) => token.range?.[0] >= comment.range?.[1]);
   return {
     type,
     node: comment,
     ruleId: rawRuleId || null,
     justification,
-    nextCodeLine: nextToken?.loc?.start?.line ?? null,
-    topLevel: sourceCode.getAllTokens().every((token) => token.range?.[0] >= comment.range?.[0])
+    ...locate(comment, index)
   };
 }
 
@@ -3515,7 +3525,7 @@ class SourceCode {
     if (typeof text !== "string") {
       throw new TypeError("SourceCode.splitLines requires source text");
     }
-    return text.split(/\r\n|\r|\n/u);
+    return splitSourceLines(text);
   }
 
   constructor(textOrConfig, astIfNoConfig = null) {
@@ -3563,20 +3573,7 @@ class SourceCode {
 
   getLocFromIndex(index) {
     const clamped = Math.max(0, Math.min(index, this.text.length));
-    let line = 0;
-    let end = this.lineStartIndices.length - 1;
-    while (line < end) {
-      const middle = line + Math.ceil((end - line) / 2);
-      if (this.lineStartIndices[middle] <= clamped) {
-        line = middle;
-      } else {
-        end = middle - 1;
-      }
-    }
-    return {
-      line: line + 1,
-      column: clamped - this.lineStartIndices[line]
-    };
+    return sourceLocFromIndex(this.lineStartIndices, clamped);
   }
 
   getRange(node) {
@@ -3818,16 +3815,6 @@ function defineScopeManager(sourceCode, scopeManager) {
       value = next;
     }
   });
-}
-
-function sourceLineStartIndices(text) {
-  const indices = [0];
-  for (let index = 0; index < text.length; index += 1) {
-    if (text[index] === "\n") {
-      indices.push(index + 1);
-    }
-  }
-  return indices;
 }
 
 function expandSourceRange(range, beforeCount, afterCount, textLength) {
@@ -4323,13 +4310,14 @@ function createLinterSourceCode(text, parser = null, parserOptions = {}) {
   if (parsed) {
     return parsed;
   }
+  const lineStarts = sourceLineStartIndices(text);
   return new SourceCode({
     text,
     ast: {
       type: "Program",
       range: [0, text.length],
-      comments: sourceCommentsFromText(text),
-      tokens: sourceTokensFromText(text)
+      comments: sourceCommentsFromText(text, lineStarts),
+      tokens: sourceTokensFromText(text, lineStarts)
     }
   });
 }
@@ -4355,7 +4343,7 @@ function parseSourceCodeWithDefaultParser(text, parserOptions) {
 
 function parseSourceCode(text, parser, parserOptions = {}) {
   if (!parser) {
-    return parserOptions.tokensOnly ? null : parseSourceCodeWithDefaultParser(text, parserOptions);
+    return parseSourceCodeWithDefaultParser(text, parserOptions);
   }
   if (typeof parser.parseForESLint === "function") {
     const result = parser.parseForESLint(text, parserOptions) ?? {};
@@ -4376,9 +4364,8 @@ function parseSourceCode(text, parser, parserOptions = {}) {
   return null;
 }
 
-function sourceTokensFromText(text) {
+function sourceTokensFromText(text, lineStarts) {
   const tokens = [];
-  const lineStarts = sourceLineStartIndices(text);
   let index = 0;
 
   while (index < text.length) {
@@ -4389,10 +4376,7 @@ function sourceTokensFromText(text) {
       continue;
     }
     if (char === "/" && next === "/") {
-      index += 2;
-      while (index < text.length && text[index] !== "\n" && text[index] !== "\r") {
-        index += 1;
-      }
+      index = skipLineComment(text, index + 2, text.length);
       continue;
     }
     if (char === "/" && next === "*") {
@@ -4433,10 +4417,9 @@ function sourceTokensFromText(text) {
   return tokens;
 }
 
-function sourceCommentsFromText(text) {
+function sourceCommentsFromText(text, lineStarts) {
   const comments = [];
-  const lineStarts = sourceLineStartIndices(text);
-  let index = 0;
+  let index = text.startsWith("#!") ? skipLineComment(text, 2, text.length) : 0;
 
   while (index < text.length) {
     const char = text[index];
@@ -4448,10 +4431,7 @@ function sourceCommentsFromText(text) {
     if (char === "/" && next === "/") {
       const start = index;
       const valueStart = index + 2;
-      let end = valueStart;
-      while (end < text.length && text[end] !== "\n" && text[end] !== "\r") {
-        end += 1;
-      }
+      const end = skipLineComment(text, valueStart, text.length);
       comments.push(sourceCommentNode("Line", text.slice(valueStart, end), start, end, lineStarts));
       index = end;
       continue;
@@ -4524,17 +4504,6 @@ function sourceCommentNode(type, value, start, end, lineStarts) {
       start: sourceLocFromIndex(lineStarts, start),
       end: sourceLocFromIndex(lineStarts, end)
     }
-  };
-}
-
-function sourceLocFromIndex(lineStarts, index) {
-  let line = 0;
-  while (line + 1 < lineStarts.length && lineStarts[line + 1] <= index) {
-    line += 1;
-  }
-  return {
-    line: line + 1,
-    column: index - lineStarts[line]
   };
 }
 
@@ -4622,7 +4591,11 @@ function applyCompatibilityDisableDirectives(result, textOptions) {
     return;
   }
 
-  const filtered = applyDisableDirectives(result.messages, createLinterSourceCode(source, null, { tokensOnly: true }));
+  const lineStarts = sourceLineStartIndices(source);
+  const comments = sourceCommentsFromText(source, lineStarts);
+  const filtered = filterDirectiveMessages(
+    result.messages, comments.flatMap(disableDirectivesFromComment), comments, directiveLocations(source, comments, lineStarts)
+  );
   result.messages = filtered.messages;
   result.suppressedMessages.push(...filtered.suppressedMessages);
 }

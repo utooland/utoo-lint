@@ -100,6 +100,27 @@ test("suppressed diagnostics preserve the same UTF-16 end positions", async (t) 
   }
 });
 
+test("mixed directives skip blank lines and comments across all JS line terminators", () => {
+  for (const newline of ["\n", "\r\n", "\r", "\u2028", "\u2029"]) {
+    const source = [
+      "// eslint-disable-next-line no-debugger",
+      "debugger;",
+      "// utlint-ignore no-debugger: fixture",
+      "",
+      "/* extra */",
+      "debugger;",
+      "void 0;",
+      "debugger;",
+    ].join(newline);
+    for (const api of [esm, commonJS]) {
+      const engine = new api.CLIEngine({ binary, useEslintrc: false, baseConfig: { rules: { "no-debugger": "error" } } });
+      const result = engine.executeOnText(source, "fixture.js").results[0];
+      assert.deepEqual(result.messages.map(({ line }) => line), [8]);
+      assert.deepEqual(result.suppressedMessages.map(({ line }) => line), [2, 6]);
+    }
+  }
+});
+
 test("Linter.verify preserves active and suppressed end positions", (t) => {
   const previousBinary = process.env.UTOO_LINT_BIN;
   process.env.UTOO_LINT_BIN = binary;

@@ -11,6 +11,9 @@ test "semantic checking preserves full diagnostics without constructing the mode
         .{ .source = "let value; const value = 1; export { missing };", .path = "fixture.js" },
         .{ .source = "'use strict'; function sum(a, a) { return a; }", .path = "fixture.cjs" },
         .{ .source = "let value: number; let value: number; export { missing };", .path = "fixture.ts" },
+        .{ .source = "class C { #id = 1; copy: typeof this.#id; }", .path = "fixture.ts", .has_errors = false },
+        .{ .source = "class C { copy: typeof this.#missing; }", .path = "fixture.ts" },
+        .{ .source = "declare module \"*.css\" with { type: \"css\" } {}", .path = "styles.d.ts", .has_errors = false },
         .{
             .source =
             \\namespace NS { export interface Item { value: number; } }

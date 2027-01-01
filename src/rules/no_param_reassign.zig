@@ -302,7 +302,8 @@ fn checkTarget(
 ) Allocator.Error!void {
     if (index == .null) return;
 
-    switch (tree.data(unwrapTransparent(tree, index))) {
+    const target = unwrapTransparent(tree, index);
+    switch (tree.data(target)) {
         .identifier_reference => |identifier| {
             const name = tree.string(identifier.name);
             if (!params.contains(name)) return;
@@ -312,14 +313,15 @@ fn checkTarget(
                 diagnostics,
                 .warning,
                 id,
-                tree.span(index),
+                tree.span(target),
                 "Assignment to function parameter '{s}'.",
                 .{name},
             );
         },
         .member_expression => |member| {
             if (!options.props) return;
-            const name = rootIdentifierReferenceName(tree, member.object) orelse return;
+            const root = rootIdentifierReference(tree, member.object) orelse return;
+            const name = tree.string(tree.data(root).identifier_reference.name);
             if (!params.contains(name)) return;
             if (isIgnoredPropertyModificationName(name, options)) return;
 
@@ -328,7 +330,7 @@ fn checkTarget(
                 diagnostics,
                 .warning,
                 id,
-                tree.span(index),
+                tree.span(root),
                 "Assignment to property of function parameter '{s}'.",
                 .{name},
             );
@@ -437,12 +439,16 @@ fn lastWildcardPartStart(pattern: []const u8) usize {
     return start;
 }
 
-fn rootIdentifierReferenceName(tree: *const ast.Tree, index: ast.NodeIndex) ?[]const u8 {
-    return switch (tree.data(unwrapTransparent(tree, index))) {
-        .identifier_reference => |identifier| tree.string(identifier.name),
-        .member_expression => |member| rootIdentifierReferenceName(tree, member.object),
-        else => null,
-    };
+fn rootIdentifierReference(tree: *const ast.Tree, index: ast.NodeIndex) ?ast.NodeIndex {
+    var current = unwrapTransparent(tree, index);
+    while (current != .null) {
+        switch (tree.data(current)) {
+            .identifier_reference => return current,
+            .member_expression => |member| current = unwrapTransparent(tree, member.object),
+            else => return null,
+        }
+    }
+    return null;
 }
 
 fn unwrapTransparent(tree: *const ast.Tree, index: ast.NodeIndex) ast.NodeIndex {
@@ -452,6 +458,10 @@ fn unwrapTransparent(tree: *const ast.Tree, index: ast.NodeIndex) ast.NodeIndex 
         switch (tree.data(current)) {
             .chain_expression => |chain| current = chain.expression,
             .parenthesized_expression => |parenthesized| current = parenthesized.expression,
+            .ts_as_expression => |expression| current = expression.expression,
+            .ts_type_assertion => |assertion| current = assertion.expression,
+            .ts_satisfies_expression => |expression| current = expression.expression,
+            .ts_non_null_expression => |expression| current = expression.expression,
             else => return current,
         }
     }

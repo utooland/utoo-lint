@@ -21,6 +21,22 @@ test "reports no-useless-escape for unnecessary string and template escapes" {
     try std.testing.expectEqual(@as(usize, 5), helpers.countRule(result, lint.rules.no_useless_escape.id));
 }
 
+test "no-useless-escape skips raw JSX attributes but checks expression containers" {
+    const source =
+        \\const view = <Item data='{"text":"a\"b"}' path="C:\docs" label={"\#"} />;
+    ;
+    var options = lint.Options.allDisabled();
+    options.no_useless_escape = true;
+    for ([_][]const u8{ "fixture.jsx", "fixture.tsx" }) |path| {
+        var result = try lint.lintSource(std.testing.allocator, source, path, options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(@as(usize, 1), result.diagnostics.len);
+        const diagnostic = result.diagnostics[0];
+        try std.testing.expectEqualStrings(lint.rules.no_useless_escape.id, diagnostic.rule_id);
+        try std.testing.expectEqualStrings("\"\\#\"", source[diagnostic.span.start..diagnostic.span.end]);
+    }
+}
+
 test "reports no-useless-escape for unnecessary regular expression escapes" {
     const source =
         \\const a = /\#/;

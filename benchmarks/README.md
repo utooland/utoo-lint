@@ -214,6 +214,10 @@ The default scenarios are:
 - `plugin`: `Linter.verify` with a custom rule that checks each declaration's next
   token and reports a message. This includes native lint, parsing, AST traversal,
   rule execution, and the final report.
+- `directives` times `CLIEngine.executeOnText` on 2,000 statements with an
+  ESLint disable comment, then with both ESLint and utlint directives. Each
+  case keeps one active diagnostic and verifies all suppressed messages.
+  Use `--scenarios=directives --js-statements=8000` for a larger input.
 
 Before timing, native results must match in every JSON field, text stdout,
 stderr, and exit code. The runner also checks expected file/diagnostic counts.

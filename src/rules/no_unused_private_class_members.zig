@@ -84,6 +84,7 @@ fn scanClassMember(
     switch (tree.data(index)) {
         .property_definition => |property| {
             if (property.computed) try scanNode(allocator, tree, property.key, members);
+            try scanNode(allocator, tree, property.type_annotation, members);
             try scanNode(allocator, tree, property.value, members);
         },
         .method_definition => |method| {
@@ -105,11 +106,9 @@ fn scanNode(
 
     switch (tree.data(index)) {
         .class => return,
-        .member_expression => |member| {
-            try scanNode(allocator, tree, member.object, members);
-            try markPrivateUse(tree, member, members, .read);
-            if (member.computed) try scanNode(allocator, tree, member.property, members);
-        },
+        // Declaration keys and write-only targets are handled separately.
+        // Reads include member access, #name in obj and typeof this.#name.
+        .private_identifier => |identifier| markPrivateUse(tree.string(identifier.name), members, .read),
         .assignment_expression => |expression| {
             try scanNode(allocator, tree, expression.right, members);
             if (expression.operator == .assign) {
@@ -134,8 +133,11 @@ fn scanAssignmentTarget(
     switch (tree.data(index)) {
         .member_expression => |member| {
             try scanNode(allocator, tree, member.object, members);
-            try markPrivateUse(tree, member, members, .write);
-            if (member.computed) try scanNode(allocator, tree, member.property, members);
+            if (member.computed) {
+                try scanNode(allocator, tree, member.property, members);
+            } else if (privateName(tree, member.property, false)) |name| {
+                markPrivateUse(name, members, .write);
+            }
         },
         inline else => |node| try scanPayload(allocator, tree, node, members),
     }
@@ -170,13 +172,7 @@ fn scanRange(
     }
 }
 
-fn markPrivateUse(
-    tree: *const ast.Tree,
-    member: ast.MemberExpression,
-    members: []PrivateMember,
-    kind: UsageKind,
-) Allocator.Error!void {
-    const name = privateName(tree, member.property, member.computed) orelse return;
+fn markPrivateUse(name: []const u8, members: []PrivateMember, kind: UsageKind) void {
     for (members) |*candidate| {
         if (!std.mem.eql(u8, candidate.name, name)) continue;
         switch (kind) {
