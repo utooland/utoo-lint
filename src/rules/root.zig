@@ -1597,6 +1597,7 @@ const BasicVisitor = struct {
     diagnostics: *core.DiagnosticList,
     file_path: []const u8,
     options: *const core.Options,
+    array_type_state: typescript_eslint_array_type.State = .{},
     react_button_has_type_state: react_button_has_type.State = .{},
     react_default_props_match_prop_types_state: react_default_props_match_prop_types.State = .{},
     react_display_name_state: react_display_name.State = .{},
@@ -2441,7 +2442,9 @@ const BasicVisitor = struct {
                 ctx.tree,
                 array_type,
                 index,
-                self.options.typescript_eslint_array_type_style,
+                ctx.path.parent(),
+                self.options,
+                &self.array_type_state,
             );
         }
         return .proceed;
@@ -2742,7 +2745,9 @@ const BasicVisitor = struct {
                 ctx.tree,
                 reference,
                 index,
-                self.options.typescript_eslint_array_type_style,
+                ctx.path.parent(),
+                self.options,
+                &self.array_type_state,
             );
         }
         const wrapper_object_type_reported =

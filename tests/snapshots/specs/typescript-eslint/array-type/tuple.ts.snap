@@ -1,0 +1,64 @@
+---
+fixture: "tests/snapshots/specs/typescript-eslint/array-type/tuple.ts"
+rule: "@typescript-eslint/array-type"
+---
+
+# Input
+
+```ts
+type Points = [number, number][];
+type Names = ReadonlyArray<string>;
+```
+
+# Diagnostics
+
+count: 2
+
+## Diagnostic 1
+
+- rule: "@typescript-eslint/array-type"
+- severity: "warning"
+- message: "Array type using 'T[]' is forbidden for non-simple types. Use 'Array<T>' instead."
+- byte span: 14..32
+- start: 1:15
+- end: 1:33
+- source: "[number, number][]"
+- fixes: 1
+
+### Fix 1.1
+
+- byte span: 14..32
+- start: 1:15
+- end: 1:33
+- source: "[number, number][]"
+- replacement: "Array<[number, number]>"
+
+## Diagnostic 2
+
+- rule: "@typescript-eslint/array-type"
+- severity: "warning"
+- message: "Array type using 'ReadonlyArray<string>' is forbidden for simple types. Use 'readonly string[]' instead."
+- byte span: 47..68
+- start: 2:14
+- end: 2:35
+- source: "ReadonlyArray<string>"
+- fixes: 1
+
+### Fix 2.1
+
+- byte span: 47..68
+- start: 2:14
+- end: 2:35
+- source: "ReadonlyArray<string>"
+- replacement: "readonly string[]"
+
+# First fix pass
+
+- fixed: true
+- applied diagnostics: 2
+- remaining diagnostics: 0
+
+```ts
+type Points = Array<[number, number]>;
+type Names = readonly string[];
+```

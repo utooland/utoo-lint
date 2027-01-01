@@ -388,7 +388,7 @@
 | 规则 | 状态 |
 | --- | --- |
 | [`@typescript-eslint/adjacent-overload-signatures`](https://typescript-eslint.io/rules/adjacent-overload-signatures/) | 已实现 |
-| [`@typescript-eslint/array-type`](https://typescript-eslint.io/rules/array-type/) | 已实现 `default: array`、`array-simple` 和 `generic` 配置 |
+| [`@typescript-eslint/array-type`](https://typescript-eslint.io/rules/array-type/) | `default` 和 `readonly` 均支持 `array`、`array-simple` 和 `generic`。自动修复保留类型优先级，遇到可能丢失的注释或同名类型绑定时仅报告。 |
 | [`@typescript-eslint/ban-ts-comment`](https://typescript-eslint.io/rules/ban-ts-comment/) | 已实现指令模式和 `minimumDescriptionLength` |
 | [`@typescript-eslint/ban-tslint-comment`](https://typescript-eslint.io/rules/ban-tslint-comment/) | 已实现 |
 | [`@typescript-eslint/ban-types`](https://typescript-eslint.io/rules/ban-types/) | 支持 `types` 和 `extendDefaults` 配置 |

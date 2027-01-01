@@ -292,6 +292,17 @@ test("reports interpolation in inline Jest snapshots", () => {
   );
 });
 
+test("fixes array types without changing readonly precedence", () => {
+  const options = {
+    filePath: "arrays.ts",
+    rules: { "@typescript-eslint/array-type": ["error", { default: "array-simple", readonly: "array" }] },
+  };
+  const result = linter.lintAndFix("type T = [[number, number][], ReadonlyArray<A | B>[number]];", options);
+  assert.equal(result.output, "type T = [Array<[number, number]>, (readonly (A | B)[])[number]];");
+  assert.deepEqual(result.diagnostics, []);
+  assert.equal(linter.lintAndFix(result.output, options).fixed, false);
+});
+
 test("reports and fixes Jasmine globals", () => {
   const source = [
     "jasmine.any(String);",

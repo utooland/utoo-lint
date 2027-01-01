@@ -3305,6 +3305,7 @@ pub const Options = struct {
     typescript_eslint_adjacent_overload_signatures: bool = true,
     typescript_eslint_array_type: bool = true,
     typescript_eslint_array_type_style: TypescriptEslintArrayTypeStyle = .array_simple,
+    typescript_eslint_array_type_readonly_style: ?TypescriptEslintArrayTypeStyle = null,
     typescript_eslint_class_literal_property_style: bool = true,
     typescript_eslint_class_literal_property_style_style: TypescriptEslintClassLiteralPropertyStyle = .fields,
     typescript_eslint_consistent_type_assertions: bool = true,
@@ -4223,7 +4224,8 @@ pub const Options = struct {
             self.react_hooks_exhaustive_deps_additional_hooks = try reactHooksAdditionalHooksFromConfig(value);
         }
         if (std.mem.eql(u8, cli_name, "@typescript-eslint/array-type")) {
-            self.typescript_eslint_array_type_style = try typescriptEslintArrayTypeStyleFromConfig(value);
+            self.typescript_eslint_array_type_style = try typescriptEslintArrayTypeStyleFromConfig(value, "default") orelse .array_simple;
+            self.typescript_eslint_array_type_readonly_style = try typescriptEslintArrayTypeStyleFromConfig(value, "readonly");
         }
         if (std.mem.eql(u8, cli_name, "@typescript-eslint/ban-types")) {
             self.typescript_eslint_ban_types_config = try typescriptEslintBanTypesConfigFromConfig(value);
@@ -9871,22 +9873,18 @@ pub const Options = struct {
         return error.UnsupportedRuleConfigValue;
     }
 
-    fn typescriptEslintArrayTypeStyleFromConfig(value: std.json.Value) RuleConfigError!TypescriptEslintArrayTypeStyle {
+    fn typescriptEslintArrayTypeStyleFromConfig(value: std.json.Value, key: []const u8) RuleConfigError!?TypescriptEslintArrayTypeStyle {
         const items = switch (value) {
             .array => |array| array.items,
-            else => return .array_simple,
+            else => return null,
         };
-        if (items.len < 2) return .array_simple;
+        if (items.len < 2) return null;
 
-        const config_value = switch (items[1]) {
-            .object => items[1],
-            else => return error.UnsupportedRuleConfigValue,
-        };
-        const config = switch (config_value) {
+        const config = switch (items[1]) {
             .object => |object| object,
             else => return error.UnsupportedRuleConfigValue,
         };
-        const style = switch (config.get("default") orelse return .array_simple) {
+        const style = switch (config.get(key) orelse return null) {
             .string => |style| style,
             else => return error.UnsupportedRuleConfigValue,
         };

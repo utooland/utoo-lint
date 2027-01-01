@@ -392,7 +392,7 @@ unsupported. See [configuration](configuration.md#react-compiler-related-checks)
 | Rule | Status |
 | --- | --- |
 | [`@typescript-eslint/adjacent-overload-signatures`](https://typescript-eslint.io/rules/adjacent-overload-signatures/) | Implemented |
-| [`@typescript-eslint/array-type`](https://typescript-eslint.io/rules/array-type/) | Implemented for `default: array`, `array-simple`, and `generic` configurations |
+| [`@typescript-eslint/array-type`](https://typescript-eslint.io/rules/array-type/) | Supports `array`, `array-simple`, and `generic` for `default` and `readonly`. Fixes preserve grouping and skip edits that would discard comments or use a shadowed array type. |
 | [`@typescript-eslint/ban-ts-comment`](https://typescript-eslint.io/rules/ban-ts-comment/) | Implemented for directive modes and `minimumDescriptionLength` |
 | [`@typescript-eslint/ban-tslint-comment`](https://typescript-eslint.io/rules/ban-tslint-comment/) | Implemented |
 | [`@typescript-eslint/ban-types`](https://typescript-eslint.io/rules/ban-types/) | Supports `types` and `extendDefaults` configuration; autofixes boxed primitives and configured `fixWith` replacements for bare type references, `object`, and comment-free empty type literals. Compound replacements preserve precedence; invalid, recursive/cyclic or over-budget replacement chains, commented ranges, and references with type arguments remain diagnostic-only |
