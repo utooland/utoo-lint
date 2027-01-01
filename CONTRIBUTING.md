@@ -214,6 +214,12 @@ GitHub Releases publish binary archives for:
 Each native archive is uploaded with a matching `.sha256` file. The
 WebAssembly checksum covers the raw `utoo-lint.wasm` artifact.
 
+Linux archives and npm packages share a binary with its debug sections
+removed. The release includes the matching `.debug.gz` file and checksum for
+each Linux architecture. To debug a crash, decompress the file from the same
+release and architecture as `utoo-lint.debug` beside `utoo-lint`. GDB can
+locate it through the binary's `.gnu_debuglink` section.
+
 The release workflow builds all native and WebAssembly assets, stages the npm
 packages from the same artifacts, uploads the release assets to GitHub, and
 publishes the scoped packages before the CLI wrapper.
