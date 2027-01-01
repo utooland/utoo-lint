@@ -234,7 +234,11 @@ const Visitor = struct {
             return .proceed;
         }
 
-        const callback = unwrapTransparent(ctx.tree, args[hook.callback_index]);
+        const argument = unwrapTransparent(ctx.tree, args[hook.callback_index]);
+        var callback = argument;
+        if (ctx.tree.data(callback) == .identifier_reference and args.len > hook.callback_index + 1) {
+            callback = try self.namedCallback(ctx.tree, callback, args[hook.callback_index + 1], hook, call.callee) orelse return .proceed;
+        }
         if (hook.is_effect and isAsyncFunction(ctx.tree, callback)) {
             try core.addDiagnostic(
                 self.allocator,
@@ -246,7 +250,7 @@ const Visitor = struct {
             );
         }
 
-        if (!isFunctionLike(ctx.tree, callback)) {
+        if (!isFunctionLike(ctx.tree, callback) and ctx.tree.data(callback) != .identifier_reference) {
             try self.reportFmt(
                 ctx.tree,
                 callback,
@@ -262,7 +266,7 @@ const Visitor = struct {
                     ctx.tree,
                     call.callee,
                     "React Hook {s} does nothing when called with only one argument. Did you forget to pass an array of dependencies?",
-                    .{hook.source},
+                    .{hook.name},
                 );
             }
             return .proceed;
@@ -329,6 +333,19 @@ const Visitor = struct {
 
         var used = std.StringHashMap(ast.NodeIndex).init(self.allocator);
         defer used.deinit();
+        // A recursive reference to the render-scope binding is a dependency
+        // even when a function declaration's name is inside its own span.
+        if (callback != argument) {
+            const symbol = self.reference_lookup.get(argument).?;
+            const span = ctx.tree.span(callback);
+            var uses = self.symbol_table.symbolUses(symbol);
+            while (uses.next()) |use| {
+                const reference = ctx.tree.span(use);
+                if (reference.start < span.start or reference.end > span.end) continue;
+                try used.put(ctx.tree.string(ctx.tree.data(argument).identifier_reference.name), use);
+                break;
+            }
+        }
         var dep_visitor = DependencyVisitor{
             .allocator = key_allocator,
             .callback_span = ctx.tree.span(callback),
@@ -393,6 +410,62 @@ const Visitor = struct {
         const root = dependencyRootReference(tree, index) orelse return false;
         const symbol_id = self.reference_lookup.get(root) orelse return false;
         return symbol_id != .none and self.unstable_symbols.contains(symbol_id);
+    }
+
+    // A named callback can be listed as a dependency in its own right.
+    // Otherwise inspect its body only when the binding has one reliable definition.
+    fn namedCallback(
+        self: *Visitor,
+        tree: *const ast.Tree,
+        callback: ast.NodeIndex,
+        dependencies: ast.NodeIndex,
+        hook: ReactiveHook,
+        callee: ast.NodeIndex,
+    ) Allocator.Error!?ast.NodeIndex {
+        const symbol = self.reference_lookup.get(callback) orelse return null;
+        if (symbol == .none) return null;
+        const info = self.symbol_table.getSymbol(symbol);
+        if (info.flags.import or info.flags.type_import or info.scope == .root or
+            self.symbol_table.model.scopes.get(info.scope).kind == .module) return null;
+
+        const deps = unwrapTransparent(tree, dependencies);
+        if (tree.data(deps) == .array_expression) {
+            for (tree.extra(tree.data(deps).array_expression.elements)) |element| {
+                if (element == .null) continue;
+                const reference = self.reference_lookup.get(unwrapTransparent(tree, element)) orelse continue;
+                if (reference == symbol) return null;
+            }
+        }
+
+        if (self.callbackDefinition(tree, symbol)) |function| return function;
+        try self.reportFmt(
+            tree,
+            callee,
+            "React Hook {s} has a missing dependency: '{s}'. Either include it or remove the dependency array.",
+            .{ hook.name, tree.string(tree.data(callback).identifier_reference.name) },
+        );
+        return null;
+    }
+
+    fn callbackDefinition(self: *Visitor, tree: *const ast.Tree, symbol: SymbolId) ?ast.NodeIndex {
+        const declarations = self.symbol_table.symbolDecls(symbol);
+        if (declarations.len != 1) return null;
+        for (self.symbol_table.model.uses(symbol)) |use| {
+            if (self.symbol_table.isWriteReference(use)) return null;
+        }
+        const binding = declarations[0];
+        const parent = self.symbol_table.parentOf(binding) orelse return null;
+        const function = switch (tree.data(parent)) {
+            .function => |f| if (f.id == binding) parent else return null,
+            .variable_declarator => |v| if (v.id == binding) unwrapTransparent(tree, v.init) else return null,
+            else => return null,
+        };
+        if (function == .null) return null;
+        return switch (tree.data(function)) {
+            .function => |f| if (f.body != .null) function else null,
+            .arrow_function_expression => function,
+            else => null,
+        };
     }
 
     fn reportFmt(
