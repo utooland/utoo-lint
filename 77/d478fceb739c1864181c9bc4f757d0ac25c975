@@ -1,0 +1,27 @@
+src/rules/typescript_eslint_member_ordering.zig
+  s_1cb6eb52ee0895::t_ad39e0f2288a56 30
+  s_1cb6eb52ee0895::t_15ada1b9fb15b5 28-29,31-32,35-38,41-52,65-68,76-81
+tests/rules/typescript_eslint_member_ordering.zig
+  s_1cb6eb52ee0895::t_b86d5f607db3fa 65-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "77d478fceb739c1864181c9bc4f757d0ac25c975",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_15ada1b9fb15b5": 4,
+    "t_ad39e0f2288a56": 4,
+    "t_b86d5f607db3fa": 4
+  }
+}
