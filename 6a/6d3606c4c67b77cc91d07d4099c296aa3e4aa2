@@ -1,0 +1,25 @@
+tests/rules/react_hooks_exhaustive_deps.zig
+  s_1cb6eb52ee0895::t_6cecf862801c56 75-84
+src/rules/alipay_ant_exhaustive_deps.zig
+  s_1cb6eb52ee0895::t_4f5cad8138be2c 253,255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "6a6d3606c4c67b77cc91d07d4099c296aa3e4aa2",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_4f5cad8138be2c": 4,
+    "t_6cecf862801c56": 4
+  }
+}
