@@ -17,7 +17,6 @@ const MemberInfo = struct {
     name: []const u8,
     rank: u8,
     phrase: []const u8,
-    span: ast.Span,
 };
 
 pub fn check(
@@ -26,26 +25,31 @@ pub fn check(
     tree: *const ast.Tree,
     body: ast.ClassBody,
 ) Allocator.Error!void {
-    var latest: ?MemberInfo = null;
-
+    // Only correctly ordered groups set a boundary. A misplaced member
+    // belongs before the first later group, even when several have passed.
+    const max_rank = comptime memberRank(.private, false, .method);
+    var groups: [max_rank + 1]?[]const u8 = @splat(null);
+    var highest: u8 = 0;
     for (tree.extra(body.body)) |member_index| {
         const current = memberInfo(tree, member_index) orelse continue;
-        if (latest) |previous| {
-            if (current.rank < previous.rank) {
-                try core.addDiagnosticFmt(
-                    allocator,
-                    diagnostics,
-                    .warning,
-                    id,
-                    current.span,
-                    "Member {s} should be declared before all {s}.",
-                    .{ current.name, previous.phrase },
-                );
-            }
+        if (current.rank >= highest) {
+            groups[current.rank] = current.phrase;
+            highest = current.rank;
+            continue;
         }
 
-        if (latest == null or current.rank > latest.?.rank) {
-            latest = current;
+        for (groups[current.rank + 1 .. highest + 1]) |group| {
+            const phrase = group orelse continue;
+            try core.addDiagnosticFmt(
+                allocator,
+                diagnostics,
+                .warning,
+                id,
+                tree.span(member_index),
+                "Member {s} should be declared before all {s}.",
+                .{ current.name, phrase },
+            );
+            break;
         }
     }
 }
@@ -58,7 +62,10 @@ fn memberInfo(tree: *const ast.Tree, index: ast.NodeIndex) ?MemberInfo {
             property.computed,
             property.static,
             property.accessibility,
-            .field,
+            if (property.value != .null and switch (tree.data(property.value)) {
+                .function, .arrow_function_expression => true,
+                else => false,
+            }) .method else .field,
         ),
         .method_definition => |method| memberInfoFromParts(
             tree,
@@ -66,7 +73,12 @@ fn memberInfo(tree: *const ast.Tree, index: ast.NodeIndex) ?MemberInfo {
             method.computed,
             method.static,
             method.accessibility,
-            if (method.kind == .constructor) .constructor else .method,
+            switch (method.kind) {
+                .constructor => .constructor,
+                .method => .method,
+                // The preset has no getter or setter group.
+                .get, .set => return null,
+            },
         ),
         else => null,
     };
@@ -87,7 +99,6 @@ fn memberInfoFromParts(
         .name = name,
         .rank = memberRank(access, is_static, kind),
         .phrase = memberPhrase(access, is_static, kind),
-        .span = tree.span(key),
     };
 }
 
