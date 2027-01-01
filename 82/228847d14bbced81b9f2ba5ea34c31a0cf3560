@@ -1,0 +1,28 @@
+tests/rules/alipay_ant_exhaustive_deps.zig
+  s_1cb6eb52ee0895::t_1e2bbd5adb8f90 130-168
+src/rules/alipay_ant_exhaustive_deps.zig
+  s_1cb6eb52ee0895::t_5b8d13d0f612af 279
+  s_1cb6eb52ee0895::t_08553c39a915d0 16,30,253,313,337,346-352,399-457,480,495-504,510,627-636
+  s_1cb6eb52ee0895::t_537ff2ed395a3e 637
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "82228847d14bbced81b9f2ba5ea34c31a0cf3560",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_08553c39a915d0": 4,
+    "t_1e2bbd5adb8f90": 4,
+    "t_5b8d13d0f612af": 4
+  }
+}
