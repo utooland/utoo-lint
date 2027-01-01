@@ -55,13 +55,9 @@ test "prefer-destructuring preserves typed bindings when fixing adjacent declara
         \\const items: Array<Item> = data.items;
     ;
 
-    var result = try lint.lintSourceAndFix(std.testing.allocator, source, "fixture.ts", .{
-        .eol_last = false,
-        .no_undef = false,
-        .no_unused_vars = false,
-        .one_var = false,
-        .parser_semantic_errors = false,
-    });
+    var options = lint.Options.allDisabled();
+    options.prefer_destructuring = true;
+    var result = try lint.lintSourceAndFix(std.testing.allocator, source, "fixture.ts", options);
     defer result.deinit(std.testing.allocator);
 
     try std.testing.expectEqualStrings(
