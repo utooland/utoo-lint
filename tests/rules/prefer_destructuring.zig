@@ -48,6 +48,55 @@ test "autofixes simple object property variable declarators" {
     try std.testing.expect(!helpers.hasRule(result.result, lint.rules.prefer_destructuring.id));
 }
 
+test "prefer-destructuring preserves typed bindings when fixing adjacent declarations" {
+    const source =
+        \\const name: string = person.name, age = person.age;
+        \\const value: number | null = data.value;
+        \\const items: Array<Item> = data.items;
+    ;
+
+    var result = try lint.lintSourceAndFix(std.testing.allocator, source, "fixture.ts", .{
+        .eol_last = false,
+        .no_undef = false,
+        .no_unused_vars = false,
+        .one_var = false,
+        .parser_semantic_errors = false,
+    });
+    defer result.deinit(std.testing.allocator);
+
+    try std.testing.expectEqualStrings(
+        \\const name: string = person.name, {age} = person;
+        \\const value: number | null = data.value;
+        \\const items: Array<Item> = data.items;
+    , result.output);
+    try std.testing.expectEqual(@as(usize, 3), helpers.countRule(result.result, lint.rules.prefer_destructuring.id));
+    for (result.result.diagnostics) |diagnostic| {
+        if (std.mem.eql(u8, diagnostic.rule_id, lint.rules.prefer_destructuring.id)) {
+            try std.testing.expectEqual(@as(usize, 0), diagnostic.fixes.len);
+        }
+    }
+}
+
+test "prefer-destructuring ignores resource declarations" {
+    const source =
+        \\async function run() {
+        \\  using file = resources.file;
+        \\  await using socket = resources.socket;
+        \\}
+    ;
+
+    var result = try lint.lintSourceAndFix(std.testing.allocator, source, "fixture.js", .{
+        .eol_last = false,
+        .no_undef = false,
+        .no_unused_vars = false,
+        .parser_semantic_errors = false,
+    });
+    defer result.deinit(std.testing.allocator);
+
+    try std.testing.expectEqualStrings(source, result.output);
+    try std.testing.expect(!helpers.hasRule(result.result, lint.rules.prefer_destructuring.id));
+}
+
 test "autofix preserves object comments and refuses unsupported destructuring forms" {
     const source =
         \\const kept = (/* inside */ source).kept;

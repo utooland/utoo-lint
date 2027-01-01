@@ -1,0 +1,43 @@
+---
+fixture: "tests/snapshots/specs/core/prefer-destructuring/simple.js"
+rule: "prefer-destructuring"
+---
+
+# Input
+
+```js
+const id = item.id;
+```
+
+# Diagnostics
+
+count: 1
+
+## Diagnostic 1
+
+- rule: "prefer-destructuring"
+- severity: "warning"
+- message: "Use object destructuring."
+- byte span: 6..18
+- start: 1:7
+- end: 1:19
+- source: "id = item.id"
+- fixes: 1
+
+### Fix 1.1
+
+- byte span: 6..18
+- start: 1:7
+- end: 1:19
+- source: "id = item.id"
+- replacement: "{id} = item"
+
+# First fix pass
+
+- fixed: true
+- applied diagnostics: 1
+- remaining diagnostics: 0
+
+```js
+const {id} = item;
+```

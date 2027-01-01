@@ -36,6 +36,9 @@ pub fn checkVariableDeclarationWithOptions(
     declaration: ast.VariableDeclaration,
     options: Options,
 ) Allocator.Error!void {
+    // Resource declarations require a binding identifier, never a pattern.
+    if (declaration.kind == .using or declaration.kind == .await_using) return;
+
     for (tree.extra(declaration.declarators)) |declarator_index| {
         const declarator = switch (tree.data(declarator_index)) {
             .variable_declarator => |declarator| declarator,
@@ -53,14 +56,14 @@ pub fn checkVariableDeclarationWithOptions(
                     .warning,
                     id,
                     diagnosticMessage(kind),
-                    tree.span(declarator.id),
+                    tree.span(declarator_index),
                     .{ .span = tree.span(declarator_index), .replacement = replacement },
                 );
                 continue;
             }
         }
 
-        try addDiagnostic(allocator, diagnostics, tree, declarator.id, kind);
+        try addDiagnostic(allocator, diagnostics, tree, declarator_index, kind);
     }
 }
 
@@ -94,7 +97,13 @@ fn simpleObjectDestructuringReplacement(
     declarator_index: ast.NodeIndex,
     declarator: ast.VariableDeclarator,
 ) Allocator.Error!?[]u8 {
-    const local_name = bindingIdentifierName(tree, declarator.id) orelse return null;
+    const binding = switch (tree.data(declarator.id)) {
+        .binding_identifier => |identifier| identifier,
+        else => return null,
+    };
+    // In a pattern, `{name: string}` binds `string` instead of annotating `name`.
+    if (binding.type_annotation != .null or binding.optional or declarator.definite) return null;
+    const local_name = tree.string(binding.name);
     const member = switch (tree.data(declarator.init)) {
         .member_expression => |member| member,
         else => return null,

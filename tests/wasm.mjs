@@ -478,6 +478,15 @@ test("applies autofixes and reports diagnostics against output", () => {
   assert.ok(!result.diagnostics.some((item) => item.ruleId === "no-extra-semi"));
 });
 
+test("prefer-destructuring only rewrites untyped bindings", () => {
+  const result = linter.lintAndFix("const id: number = item.id, label = item.label;", {
+    filePath: "typed.ts",
+    rules: { "prefer-destructuring": "warn" },
+  });
+  assert.equal(result.output, "const id: number = item.id, {label} = item;");
+  assert.deepEqual(result.diagnostics.map((item) => item.ruleId), ["prefer-destructuring"]);
+});
+
 test("preserves suppression metadata", () => {
   const source = "// utlint-ignore no-debugger: generated breakpoint\ndebugger;";
   const result = linter.lint(source, {

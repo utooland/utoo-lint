@@ -203,7 +203,7 @@
 | [`operator-assignment`](https://eslint.org/docs/latest/rules/operator-assignment) | 支持 `always` 和 `never` 模式，并提供安全自动修复 |
 | [`prefer-arrow-callback`](https://eslint.org/docs/latest/rules/prefer-arrow-callback) | 支持回调函数表达式，以及 `allowNamedFunctions` 和 `allowUnboundThis` 配置；当参数、注释和词法绑定均安全时，可自动修复匿名同步回调 |
 | [`prefer-const`](https://eslint.org/docs/latest/rules/prefer-const) | 支持 `destructuring` 和 `ignoreReadBeforeAssign` 配置；仅当每个绑定都能安全改为 `const` 时，才会自动修复 `let` 声明 |
-| [`prefer-destructuring`](https://eslint.org/docs/latest/rules/prefer-destructuring) | 支持对象/数组变量声明器和赋值表达式配置，以及 `enforceForRenamedProperties`；当可保留注释时，会自动修复简单的同名对象属性声明 |
+| [`prefer-destructuring`](https://eslint.org/docs/latest/rules/prefer-destructuring) | 支持为变量声明和赋值表达式分别配置对象、数组选项及 `enforceForRenamedProperties`。能保留注释时，自动修复简单的同名对象属性声明。带类型标注的声明只提示，跳过 `using` 和 `await using` 声明。 |
 | [`prefer-exponentiation-operator`](https://eslint.org/docs/latest/rules/prefer-exponentiation-operator) | 已实现并支持安全自动修复 |
 | [`prefer-named-capture-group`](https://eslint.org/docs/latest/rules/prefer-named-capture-group) | 检测正则字面量和静态 `RegExp` 构造器中的未命名捕获组 |
 | [`prefer-numeric-literals`](https://eslint.org/docs/latest/rules/prefer-numeric-literals) | 已实现对全局静态字符串和模板形式 `parseInt` 调用的自动修复，支持二进制、八进制或十六进制基数 |

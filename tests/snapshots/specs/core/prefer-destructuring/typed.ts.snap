@@ -1,0 +1,30 @@
+---
+fixture: "tests/snapshots/specs/core/prefer-destructuring/typed.ts"
+rule: "prefer-destructuring"
+---
+
+# Input
+
+```ts
+const id: number = item.id;
+```
+
+# Diagnostics
+
+count: 1
+
+## Diagnostic 1
+
+- rule: "prefer-destructuring"
+- severity: "warning"
+- message: "Use object destructuring."
+- byte span: 6..26
+- start: 1:7
+- end: 1:27
+- source: "id: number = item.id"
+- fixes: 0
+
+# First fix pass
+
+- fixed: false
+- applied diagnostics: 0
