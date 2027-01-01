@@ -1,0 +1,46 @@
+tests/wasm.mjs
+  s_1cb6eb52ee0895::t_13d5d935400063 481-489
+src/rules/prefer_destructuring.zig
+  s_1cb6eb52ee0895::t_e02fc18705ee73 39-41,59,66,100-106
+docs/rule-status.md
+  s_1cb6eb52ee0895::t_9fabc8b4b85f45 207
+tests/snapshots/specs/core/prefer-destructuring/simple.js
+  s_1cb6eb52ee0895::t_9fabc8b4b85f45 1
+docs/rule-status.zh-CN.md
+  s_1cb6eb52ee0895::t_9fabc8b4b85f45 206
+tests/snapshots/specs/core/prefer-destructuring/simple.options.json
+  s_1cb6eb52ee0895::t_9fabc8b4b85f45 1-5
+tests/snapshots/specs/core/prefer-destructuring/typed.options.json
+  s_1cb6eb52ee0895::t_9fabc8b4b85f45 1-5
+npm/utoo-lint/test/safe-autofixes.test.mjs
+  s_1cb6eb52ee0895::t_13d5d935400063 14-32
+tests/rules/prefer_destructuring.zig
+  s_1cb6eb52ee0895::t_13d5d935400063 51-99
+tests/snapshots/specs/core/prefer-destructuring/typed.ts
+  s_1cb6eb52ee0895::t_9fabc8b4b85f45 1
+tests/snapshots/specs/core/prefer-destructuring/simple.js.snap
+  s_1cb6eb52ee0895::t_ebdc0c40a67033 1-43
+tests/snapshots/specs/core/prefer-destructuring/typed.ts.snap
+  s_1cb6eb52ee0895::t_05796478767062 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "48930e708b445b0255e671e0102ea1134aded9e5",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_13d5d935400063": 3,
+    "t_9fabc8b4b85f45": 3,
+    "t_e02fc18705ee73": 3
+  }
+}
