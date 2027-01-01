@@ -129,43 +129,46 @@ fn checkBinaryExpressionWithTypes(
 fn checkOperands(allocator: Allocator, diagnostics: *core.DiagnosticList, tree: *const ast.Tree, left_node: ast.NodeIndex, right_node: ast.NodeIndex, index: ast.NodeIndex, symbols: Types, options: Options) Allocator.Error!void {
     const left = inferExpressionType(tree, symbols, left_node);
     const right = inferExpressionType(tree, symbols, right_node);
-    if (left == .any or right == .any) {
-        if (!options.allow_any) {
-            try core.addDiagnostic(allocator, diagnostics, .warning, id, "Invalid operand for a '+' operation. Operands must each be a number, string, or bigint. Got `any`.", tree.span(index));
-            return;
-        }
-        const other = if (left == .any) right else left;
-        if (other == .any or other == .unknown_expression or isAllowedOperand(other)) return;
-    }
-    if (left == .unknown_expression or right == .unknown_expression) return;
     if (isAllowedPair(left, right, options)) return;
-
-    if ((left == .bigint and right == .number) or (left == .number and right == .bigint)) {
-        try core.addDiagnosticFmt(allocator, diagnostics, .warning, id, tree.span(index), "Numeric '+' operations must either be both bigints or both numbers. Got `{s}` + `{s}`.", .{ left.text(), right.text() });
-        return;
+    // Keep an unresolved expression conservative. A definitely disallowed
+    // `any` on the other side is still independently actionable.
+    if (left == .unknown_expression or right == .unknown_expression) {
+        if (options.allow_any or (left != .any and right != .any)) return;
     }
-    if (isAllowedOperand(left) and isAllowedOperand(right)) {
+
+    var invalid = false;
+    for ([_]ValueType{ left, right }, [_]ast.NodeIndex{ left_node, right_node }) |operand, node| {
+        if (isAllowedOperand(operand) or operand == .unknown_expression or
+            (operand == .any and options.allow_any)) continue;
+        invalid = true;
+        var target = node;
+        while (tree.data(target) == .parenthesized_expression) {
+            target = tree.data(target).parenthesized_expression.expression;
+        }
         try core.addDiagnosticFmt(
             allocator,
             diagnostics,
             .warning,
             id,
-            tree.span(index),
-            "Operands of '+' operations must be a number, string, or bigint. Got `{s}` + `{s}`.",
-            .{ left.text(), right.text() },
+            tree.span(target),
+            "Invalid operand for a '+' operation. Operands must each be a number, string, or bigint. Got `{s}`.",
+            .{operand.text()},
         );
+    }
+    if (invalid or left == .any or right == .any) return;
+
+    if ((left == .bigint and right == .number) or (left == .number and right == .bigint)) {
+        try core.addDiagnosticFmt(allocator, diagnostics, .warning, id, tree.span(index), "Numeric '+' operations must either be both bigints or both numbers. Got `{s}` + `{s}`.", .{ left.text(), right.text() });
         return;
     }
-
-    const invalid = if (left != .any and !isAllowedOperand(left)) left else right;
     try core.addDiagnosticFmt(
         allocator,
         diagnostics,
         .warning,
         id,
         tree.span(index),
-        "Invalid operand for a '+' operation. Operands must each be a number, string, or bigint. Got `{s}`.",
-        .{invalid.text()},
+        "Operands of '+' operations must be a number, string, or bigint. Got `{s}` + `{s}`.",
+        .{ left.text(), right.text() },
     );
 }
 
@@ -221,6 +224,14 @@ fn inferBinaryResultType(tree: *const ast.Tree, symbols: Types, expression: ast.
     const left = inferExpressionTypeAtDepth(tree, symbols, expression.left, depth + 1);
     const right = inferExpressionTypeAtDepth(tree, symbols, expression.right, depth + 1);
     if (left == .string and right == .string) return .string;
+    if (left == .any or right == .any) {
+        const other = if (left == .any) right else left;
+        return switch (other) {
+            .string => .string,
+            .any, .number, .bigint => .any,
+            else => .unknown_expression,
+        };
+    }
     if (left == .number and right == .number) return .number;
     if (left == .bigint and right == .bigint) return .bigint;
     return .unknown_expression;
