@@ -1,1 +1,1 @@
-{"expect": "diagnostics", "diagnostic_count": 2, "fixes": "forbidden", "rule_options": ["error", {"allowAny": false}]}
+{"expect": "diagnostics", "diagnostic_count": 3, "fixes": "forbidden", "rule_options": ["error", {"allowAny": false}]}

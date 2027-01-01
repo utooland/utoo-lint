@@ -19,10 +19,10 @@ count: 1
 - rule: "@typescript-eslint/restrict-plus-operands"
 - severity: "warning"
 - message: "Invalid operand for a '+' operation. Operands must each be a number, string, or bigint. Got `any`."
-- byte span: 102..111
+- byte span: 102..107
 - start: 1:103
-- end: 1:112
-- source: "index + 1"
+- end: 1:108
+- source: "index"
 - fixes: 0
 
 # First fix pass

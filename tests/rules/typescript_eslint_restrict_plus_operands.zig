@@ -174,7 +174,6 @@ test "explicit any operands respect allowAny" {
     const sources = [_][]const u8{
         "export function example(value: any) { return value + 1; }",
         "export function example(value: any) { return 1 + value; }",
-        "export function example(value: any, other) { return value + other; }",
         "const value: any = 1; export const result = value + 1;",
         "export const result = (1 as any) + 1;",
     };
@@ -275,7 +274,7 @@ test "imported explicit any operands respect allowAny" {
         .{ .source = "import { numberValue } from './values'; numberValue + 1;", .count = 0 },
         .{ .source = "import { anyValue } from './values'; if (typeof anyValue === 'number') { anyValue + 1; }", .count = 0 },
         .{ .source = "import { anyValue } from './values'; function numeric(anyValue: number) { return anyValue + 1; }", .count = 0 },
-        .{ .source = "import { readAny as renamedRead, anyValue as renamedValue } from './values'; renamedRead() + renamedValue;", .count = 1 },
+        .{ .source = "import { readAny as renamedRead, anyValue as renamedValue } from './values'; renamedRead() + renamedValue;", .count = 2 },
     };
     for ([_]bool{ false, true }) |allow_any| {
         var options = lint.Options.allDisabled();
@@ -607,4 +606,41 @@ test "restrict-plus-operands reports once in either semantic dispatch path" {
         try std.testing.expect(options.typescript_eslint_restrict_plus_operands);
         try std.testing.expect(!options.typescript_eslint_restrict_plus_operands_allow_any);
     }
+}
+
+test "restrict-plus-operands highlights each invalid operand and preserves pair diagnostics" {
+    const cases = [_]struct { source: []const u8, spans: []const []const u8 }{
+        .{ .source = "function f(x: any) { return (x.value) + 1; }", .spans = &.{"x.value"} },
+        .{ .source = "function f(x: any) { return 1 + ((x.items.length)); }", .spans = &.{"x.items.length"} },
+        .{ .source = "function f(x: any) { return 1 + (x.items[0].value || 1); }", .spans = &.{"x.items[0].value || 1"} },
+        .{ .source = "function f(x: any) { let total = 0; total += x; }", .spans = &.{"x"} },
+        .{ .source = "function f(value: any, other) { return value + other; }", .spans = &.{ "value", "other" } },
+        .{ .source = "function f(x: any) { return 1 + (x as any); }", .spans = &.{"x as any"} },
+        .{ .source = "function f(x: unknown) { return 1 + x; }", .spans = &.{"x"} },
+        .{ .source = "function f(x: boolean) { return x + 1; }", .spans = &.{"x"} },
+        .{ .source = "function f(x: bigint) { return x + 1; }", .spans = &.{"x + 1"} },
+        .{ .source = "function f(a: any, b: any) { return (a + b) + 1; }", .spans = &.{ "a", "a + b", "b" } },
+    };
+    var options = lint.Options.allDisabled();
+    options.typescript_eslint_restrict_plus_operands = true;
+    options.typescript_eslint_restrict_plus_operands_allow_any = false;
+    for (cases) |case| {
+        var result = try lint.lintSource(std.testing.allocator, case.source, "fixture.ts", options);
+        defer result.deinit(std.testing.allocator);
+        try std.testing.expectEqual(case.spans.len, result.diagnostics.len);
+        for (case.spans) |expected| {
+            for (result.diagnostics) |diagnostic| {
+                if (std.mem.eql(u8, expected, case.source[diagnostic.span.start..diagnostic.span.end])) break;
+            } else return error.MissingOperandSpan;
+        }
+    }
+}
+
+test "restrict-plus-operands keeps allowAny for a pair of any operands" {
+    var options = lint.Options.allDisabled();
+    options.typescript_eslint_restrict_plus_operands = true;
+    options.typescript_eslint_restrict_plus_operands_allow_any = true;
+    var result = try lint.lintSource(std.testing.allocator, "function f(a:any, b:any) { return a + b; }", "fixture.ts", options);
+    defer result.deinit(std.testing.allocator);
+    try std.testing.expectEqual(0, result.diagnostics.len);
 }

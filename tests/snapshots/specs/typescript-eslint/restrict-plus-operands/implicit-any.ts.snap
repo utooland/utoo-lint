@@ -19,10 +19,10 @@ count: 2
 - rule: "@typescript-eslint/restrict-plus-operands"
 - severity: "warning"
 - message: "Invalid operand for a '+' operation. Operands must each be a number, string, or bigint. Got `any`."
-- byte span: 41..50
+- byte span: 41..46
 - start: 1:42
-- end: 1:51
-- source: "value + 1"
+- end: 1:47
+- source: "value"
 - fixes: 0
 
 ## Diagnostic 2
@@ -30,10 +30,10 @@ count: 2
 - rule: "@typescript-eslint/restrict-plus-operands"
 - severity: "warning"
 - message: "Invalid operand for a '+' operation. Operands must each be a number, string, or bigint. Got `any`."
-- byte span: 105..129
+- byte span: 105..125
 - start: 2:52
-- end: 2:76
-- source: "(value as any).count + 1"
+- end: 2:72
+- source: "(value as any).count"
 - fixes: 0
 
 # First fix pass
