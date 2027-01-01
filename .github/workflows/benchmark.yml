@@ -72,5 +72,7 @@ jobs:
         uses: CodSpeedHQ/action@v4
         with:
           mode: walltime
+          # This job installs no instruments, so there is no cache directory to save.
+          cache-instruments: false
           working-directory: benchmarks
           run: pnpm codspeed -- --target=fixtures/codspeed
