@@ -1,0 +1,30 @@
+tests/wasm.mjs
+  s_1cb6eb52ee0895::t_8d4da8efa9deb8 449-460
+docs/eslint-migration.md
+  s_1cb6eb52ee0895::t_8d4da8efa9deb8 54-57
+tests/rules/typescript_eslint_restrict_plus_operands.zig
+  s_1cb6eb52ee0895::t_8d4da8efa9deb8 51-75
+src/core.zig
+  s_1cb6eb52ee0895::t_8d4da8efa9deb8 4332-4333
+docs/eslint-migration.zh-CN.md
+  s_1cb6eb52ee0895::t_8d4da8efa9deb8 36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "856c18860e4b149c89a78aa9e4efbef5ff34afb6",
+  "prompts": {},
+  "sessions": {
+    "s_1cb6eb52ee0895": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ccd7-8d21-7913-9eca-e4d2aaecca8e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zoomdong <1344492820@qq.com>"
+    }
+  },
+  "trace_turns": {
+    "t_8d4da8efa9deb8": 4
+  }
+}
