@@ -3895,7 +3895,7 @@ const BasicVisitor = struct {
             try react_no_unused_state.checkCallExpression(self.allocator, ctx.tree, call, &self.react_no_unused_state_state);
         }
         if (self.options.react_display_name) {
-            try react_display_name.checkCallExpression(self.allocator, ctx.tree, call, index, ctx.path.parent(), &self.react_display_name_state, reactDisplayNameOptions(self.options));
+            try react_display_name.checkCallExpression(self.allocator, ctx.tree, call, index, &ctx.path, &self.react_display_name_state, reactDisplayNameOptions(self.options));
         }
         if (self.options.react_button_has_type) {
             try react_button_has_type.checkCallExpression(self.allocator, self.diagnostics, ctx.tree, call, index, self.react_button_has_type_state, .{

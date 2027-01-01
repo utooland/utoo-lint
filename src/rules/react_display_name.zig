@@ -134,7 +134,7 @@ pub fn checkCallExpression(
     tree: *const ast.Tree,
     call: ast.CallExpression,
     index: ast.NodeIndex,
-    parent_index: ?ast.NodeIndex,
+    path: *const traverser.NodePath,
     state: *State,
     options: Options,
 ) Allocator.Error!void {
@@ -146,7 +146,7 @@ pub fn checkCallExpression(
             .object_expression => |object| object,
             else => return,
         };
-        const name = componentNameFromParent(tree, parent_index);
+        const name = componentNameFromParent(tree, path.parent());
         try state.addComponent(allocator, .{
             .node = object_index,
             .name = name,
@@ -156,15 +156,18 @@ pub fn checkCallExpression(
     }
 
     if (!isComponentWrapperCall(tree, call)) return;
-    if (isNestedWrapperCall(tree, index, parent_index)) return;
-    const arguments = tree.extra(call.arguments);
-    if (arguments.len == 0) return;
-    if (!wrapperArgumentIsComponent(tree, arguments[0])) return;
-    const name = componentNameFromParent(tree, parent_index);
+    const parent = wrapperParent(tree, path);
+    if (isNestedWrapperCall(tree, index, parent)) return;
+    const render = wrappedRenderFunction(tree, call) orelse return;
+    const name = componentNameFromParent(tree, parent);
+    const named_render = switch (tree.data(render)) {
+        .function => |function| function.id != .null,
+        else => false,
+    };
     try state.addComponent(allocator, .{
         .node = index,
         .name = name,
-        .has_display_name = !options.ignore_transpiler_name and name != null,
+        .has_display_name = !options.ignore_transpiler_name and (name != null or named_render),
     });
 }
 
@@ -263,13 +266,33 @@ fn functionExpressionHasComponentParent(tree: *const ast.Tree, parent_index: ?as
     };
 }
 
-fn wrapperArgumentIsComponent(tree: *const ast.Tree, index: ast.NodeIndex) bool {
-    const current = unwrapTransparent(tree, index);
-    return switch (tree.data(current)) {
-        .function, .arrow_function_expression => functionReturnsJSXOrNull(tree, current),
-        .call_expression => |call| isComponentWrapperCall(tree, call),
-        else => false,
-    };
+fn wrapperParent(tree: *const ast.Tree, path: *const traverser.NodePath) ?ast.NodeIndex {
+    var depth: usize = 1;
+    while (path.ancestor(depth)) |parent| : (depth += 1) {
+        switch (tree.data(parent)) {
+            .chain_expression, .parenthesized_expression, .ts_as_expression, .ts_satisfies_expression, .ts_non_null_expression, .ts_type_assertion => continue,
+            else => return parent,
+        }
+    }
+    return null;
+}
+
+fn wrappedRenderFunction(tree: *const ast.Tree, wrapper: ast.CallExpression) ?ast.NodeIndex {
+    var call = wrapper;
+    while (true) {
+        const arguments = tree.extra(call.arguments);
+        if (arguments.len == 0) return null;
+        const current = unwrapTransparent(tree, arguments[0]);
+        switch (tree.data(current)) {
+            .function, .arrow_function_expression => return if (functionReturnsJSXOrNull(tree, current)) current else null,
+            .call_expression => |inner| {
+                if (!isComponentWrapperCall(tree, inner)) return null;
+                call = inner;
+            },
+            // References are checked at their definition, just as in memo(View).
+            else => return null,
+        }
+    }
 }
 
 fn isNestedWrapperCall(tree: *const ast.Tree, index: ast.NodeIndex, parent_index: ?ast.NodeIndex) bool {
