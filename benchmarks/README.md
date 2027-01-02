@@ -175,6 +175,56 @@ Run a smaller local sample with:
 pnpm codspeed:native-flat-config -- --files=100 --time=100 --warmup-time=0
 ```
 
+## Optional TypeScript checker experiment
+
+This measures the cost of adding a second process to a native lint run. It
+does not enable type checking in utoo-lint. The experiment is separate from
+the shared-rule rankings and CodSpeed. Install the Go-backed TypeScript API
+in an isolated directory to keep the workspace TypeScript version unchanged.
+
+```bash
+# From the repository root, with Node 24
+zig build -Doptimize=fast
+cd benchmarks
+npm install --prefix .tools/ts7 --no-save --package-lock=false --no-audit --no-fund --ignore-scripts typescript@7.1.2
+npm run bench:type-aware -- --files=200 --runs=9 --warmups=1
+```
+
+Set `UTOO_LINT_BIN` to test an existing binary, or pass `--typescript-dir`
+to use another install prefix. The runner creates temporary projects with
+additions in zero, 10% (rounded up), or all of the input files. Each active
+file adds a number to a local `any`, to an imported `any` and to a known
+number. Both imported values are destructured from an awaited call to a
+function resolved through a path alias. A fourth project puts `+` only in
+comments in 10% of the files. It exposes the cost of false positives when
+using a text scan to decide whether to start the checker.
+
+- **Native** runs the strict `restrict-plus-operands` configuration. It
+  reports the local `any` and cannot resolve the imported value in this example.
+- **Serial** runs the native command and then a Node worker.
+- **Parallel** starts the same two commands together. The worker scans for
+  `+`, opens a single TypeScript program only when needed and queries all
+  operands in one batch. The project still includes the imported declaration.
+
+The worker only probes the binary addition rule's strict `any` check. It
+does not implement other options, comment directives or fixes. The runner
+checks every expected range, including the negative control, outside the
+timed interval. The local hit is counted once. A failed import fails the run.
+
+`results/type-aware.json` contains raw samples, medians, checker phases,
+versions and the binary digest. Override the destination with `--output`.
+Wall time includes fresh process startup and output collection on a warm
+filesystem. It excludes generating fixtures, parsing the reports and
+validation. The worker's phase timings exclude process startup and shutdown.
+Even an empty candidate set pays the worker startup and scan costs. Use the
+native run to see the cost when no worker is launched.
+
+For sparse and dense projects a separate worker measures edits with a
+retained project. It changes the imported type from `any` to `number` and
+back in memory, once per run. Each sample covers a snapshot update and
+rechecking all candidate files. The runner verifies the exact ranges after
+every edit. These samples exclude native linting and process startup.
+
 ## Focused before/after comparison
 
 `bench:focused` compares two explicitly supplied native binaries and npm
